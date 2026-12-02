@@ -2216,6 +2216,7 @@ main#v-mipangilio.view.on>#rwGuide{order:3;grid-column:1/-1!important}
  </div>
 </dialog>
 
+<dialog id="dnpop" class="md sm warn"><div class="md-card"><div class="md-head"><h2 id="dnpT"><span style="font-size:34px;line-height:1;vertical-align:middle">&#9995;</span> Subiri kidogo</h2></div><div class="md-body" id="dnpB"></div><div class="md-foot"><button class="sec" id="dnpEd" type="button">Badilisha Dini</button><button id="dnpOk" type="button">Sawa, nimeelewa</button></div></div></dialog>
 <dialog id="dndlg" class="md sm" aria-labelledby="dnT"><div class="md-card">
  <div class="md-head"><h2 id="dnT">Elimu ya Dini: kipindi na siku</h2><button class="md-x" id="dnX" type="button" aria-label="Funga"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="md-body"><label for="dnM">Njia ya kupanga kipindi cha Dini</label><select id="dnM"><option value="sys">Mfumo uchague</option><option value="all">Vyote kwa pamoja</option><option value="each">Kwa kila darasa</option></select><div id="dnAll"><label for="dnP">Kipindi cha</label><select id="dnP"></select><label for="dnD" style="margin-top:8px">Siku</label><select id="dnD"><option value="-1">Mfumo uchague</option><option value="0">Jumatatu</option><option value="1">Jumanne</option><option value="2">Jumatano</option><option value="3">Alhamisi</option><option value="4">Ijumaa</option></select></div><div id="dnEach" hidden></div><p id="dnW" hidden style="margin-top:10px;color:#DC2626;font-weight:700"></p></div>
@@ -4219,7 +4220,7 @@ function dnBuild(){var d=R.dini||{},n=Math.max(1,Math.min(12,+R.n||8)),pc=d.pc||
  $("dnEach").innerHTML=h;
  [].forEach.call($("dnEach").querySelectorAll(".dnrow"),function(r){var e=pc[r.getAttribute("data-c")]||{};r.querySelector(".dnrp").value=Math.min(n,e.p||d.p||4);r.querySelector(".dnrd").value=e.d>=0&&e.d<=4?e.d:(d.d>=0&&d.d<=4?d.d:-1)});
  $("dnM").value=d.on?(d.m==="each"?"each":"all"):"sys";dnShow()}
-function dnConf(){var d=R.dini||{},box=$("rDiniBox"),e=$("rDiniWarn"),msg="",bad=[],p,a;
+function dnConf(){window.dnLast="";var d=R.dini||{},box=$("rDiniBox"),e=$("rDiniWarn"),msg="",bad=[],p,a;
  if(!e&&box){e=document.createElement("div");e.id="rDiniWarn";e.style.cssText="color:#DC2626;font-weight:700;margin-top:6px";box.appendChild(e)}
  if(!e)return;
  if(d.on){
@@ -4227,7 +4228,14 @@ function dnConf(){var d=R.dini||{},box=$("rDiniBox"),e=$("rDiniWarn"),msg="",bad
    if(bad.length)msg="MGONGANO: "+bad.join("; ")+". Dini ya darasa hilo itapangwa na mfumo siku nyingine."}
   else if(d.d>=0&&d.d<=4){p=Math.min(+d.p||4,+R.n||8);CLS.forEach(function(c){if(p>rLast(c,d.d))bad.push("Darasa "+dnLbl(c))});
    if(bad.length){a=[3,2,1,0,4].filter(function(x){return CLS.every(function(c){return p<=rLast(c,x)})});msg="MGONGANO: "+DNDN[d.d]+" haina kipindi "+p+" kwa "+bad.join(", ")+". Dini ya madarasa yote itawekwa "+(a.length?DNDN[a[0]]:"siku nyingine")+" kipindi "+p+"."}}}
- e.textContent=msg;e.hidden=!msg}
+ e.textContent=msg;e.hidden=!msg;window.dnLast=msg}
+function dnPop(src){var sd=R.sd||{},k=Object.keys(sd).filter(function(x){return+sd[x]>0}),sm=$("rDiniSum")?$("rDiniSum").textContent:"",h="";
+ if(k.length)h+="<p>Umechagua <b>"+DNDN[+k[0]]+"</b> kuwa siku yenye vipindi 6, kwa hiyo madarasa yote yanaishia kipindi cha 6 siku hiyo.</p>";
+ h+="<p>Elimu ya Dini umeiweka: <b>"+esc(sm)+"</b>.</p><p style='color:#DC2626;font-weight:700'>"+esc(window.dnLast||"")+"</p><p><b>Unaweza:</b></p><ol style='padding-left:18px'><li>Bonyeza <b>Badilisha Dini</b> uweke kipindi cha 6 au chini ya hapo.</li><li>Au chagua siku nyingine ya Dini.</li><li>Au ondoa chaguo la siku yenye vipindi 6 (chagua <b>Hakuna</b>).</li></ol>";
+ $("dnpB").innerHTML=h;$("dnpop").showModal()}
+function dnPopCheck(){if(!window.dnLast||!(R.dini&&R.dini.on))return false;dnPop();return true}
+$("dnpOk").onclick=function(){$("dnpop").close()};
+$("dnpEd").onclick=function(){$("dnpop").close();dnOpen()};
 function dnSum(){dnSum0();dnConf()}
 function dnSum0(){var d=R.dini||{};if(!$("rDiniSum"))return;
  if(d.m==="each"){var pc=d.pc||{};$("rDiniSum").textContent="Kwa kila darasa: "+CLS.map(function(c){var e=pc[c]||{};return dnLbl(c)+" k"+(e.p||4)+" "+(e.d>=0&&e.d<=4?DAB[e.d]:"?")}).join(", ");return}
@@ -4241,7 +4249,7 @@ $("dnM").addEventListener("change",dnShow);$("dndlg").addEventListener("change",
 $("dnOk").onclick=function(){dnDone=1;var m=$("dnM").value;$("rDiniP").value=$("dnP").value;$("rDiniD").value=$("dnD").value;
  if(m==="sys"){$("rDiniOn").checked=false;rDiniSet();$("dndlg").close();return}
  var pc={};[].forEach.call($("dnEach").querySelectorAll(".dnrow"),function(r){pc[r.getAttribute("data-c")]={p:+r.querySelector(".dnrp").value,d:+r.querySelector(".dnrd").value}});
- R.dini=Object.assign({},R.dini||{},{m:m,pc:pc});$("rDiniOn").checked=true;rDiniSet();var cw=$("rDiniWarn");if(cw&&cw.textContent)note(cw.textContent);$("dndlg").close()};
+ R.dini=Object.assign({},R.dini||{},{m:m,pc:pc});$("rDiniOn").checked=true;rDiniSet();var cw=$("rDiniWarn");$("dndlg").close();if(cw&&cw.textContent)dnPop()};
 $("dnNo").onclick=$("dnX").onclick=function(){dnCancel();$("dndlg").close()};
 $("dndlg").addEventListener("cancel",dnCancel);
 $("rDiniP").addEventListener("change",rDiniSet);$("rDiniD").addEventListener("change",rDiniSet);
@@ -4485,7 +4493,7 @@ $("rExL").addEventListener("click",function(ev){var b=ev.target.closest("[data-x
 
 /* ===== Mbadala: siku moja yenye vipindi 6 kwa madarasa yote ===== */
 function rSdR(){var el=$("rSdSel");if(!el)return;var sd=R.sd||{},k=Object.keys(sd).filter(function(d){return +sd[d]>0});el.value=k.length?k[0]:"-1";$("rSdL").innerHTML=k.length?"<p class='rxf'>"+RD[+k[0]]+rzE(": madarasa yote yanaisha kipindi cha ",": all classes end at period ")+sd[k[0]]+rzE(". Bonyeza <b>Tengeneza ratiba</b> kupanga upya.",". Press <b>Generate timetable</b> to rearrange.")+"</p>":""}
-$("rSdSel").onchange=function(){var d=+this.value;R.sd=d>=0?(function(o){o[d]=Math.min(6,(+R.n||8)-1);return o})({}):{};rsave();ratR();
+$("rSdSel").onchange=function(){var d=+this.value;R.sd=d>=0?(function(o){o[d]=Math.min(6,(+R.n||8)-1);return o})({}):{};rsave();ratR();dnSum();if(dnPopCheck())return;
  note(d>=0?RD[d]+rzE(" itakuwa na vipindi 6 kwa madarasa yote. Bonyeza Tengeneza ratiba."," will have 6 periods for all classes. Press Generate timetable."):rzE("Siku zote zitakuwa na vipindi vyote. Bonyeza Tengeneza ratiba.","All days will have all periods. Press Generate timetable."))};
 
 /* ===== Shughuli za Mwanzo (kabla ya vipindi) na Mwisho (baada ya vipindi) kwa kila siku; hazigusi mtaala ===== */
