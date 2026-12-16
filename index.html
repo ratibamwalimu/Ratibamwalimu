@@ -86,7 +86,7 @@ th,td{border:1px solid var(--line);padding:6px;vertical-align:top;text-align:lef
 th{background:var(--acc);color:#fff;font-size:calc(12px*var(--fs,1))}
 td.n{text-align:center}
 table.v7 th{text-align:center;text-transform:uppercase;vertical-align:middle;font-size:calc(11px*var(--fs,1))}
-table.v7 th.vt7{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;padding:8px 4px}
+table.v7 th.vt7{writing-mode:horizontal-tb;transform:none;white-space:nowrap;padding:8px 4px;vertical-align:middle;text-align:center}table.v7 th.vt7>span.vtx{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;line-height:1.2;text-align:center}@media print{table.v7 th.vt7,#prev#prev table.v7 th.vt7{border:1px solid #000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}table.v7 th.vt7>span.vtx{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);overflow:visible}}
 table.v7 td{vertical-align:top;white-space:pre-line}
 .empty{color:var(--mut);text-align:center;padding:20px}
 table.cal{min-width:0;width:auto;margin:10px auto 0;font-size:calc(12px*var(--fs,1))}
@@ -175,7 +175,7 @@ dialog.md[open]::backdrop{animation:mdFade .22s ease-out}
 .pr-head{text-align:center;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--acc)}.pr-head h1{font:800 28px 'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;margin:0 0 8px;text-transform:uppercase;letter-spacing:1px}
 #pMeta{font:800 17px/1.6 'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px}
 @media print{
- @page{size:A4 landscape;margin:10mm}
+ @page{size:A4 landscape;margin:4mm 4mm 8mm 4mm}
  body{background:#fff;color:#000;font-size:11px}
  header,.noprint,.card.noprint,dialog,.toast,.tabs{display:none!important}
  .view:not(.on){display:none!important}
@@ -1828,7 +1828,7 @@ html body main#v-nyumbani.view.rm-fit div.acts .act-card::after{display:none!imp
 /* Azimio: maandishi yanayosomeka kwenye karatasi A4 mlalo */
 @media print{
 #prev#prev table{min-width:0!important;width:100%!important;table-layout:fixed}
-#prev#prev td,#prev#prev td:nth-child(n),#prev#prev td.n,#prev#prev td.mn,#prev#prev td.mv{font-size:12pt!important;line-height:1.22!important;padding:1.2mm .7mm!important}
+#prev#prev td,#prev#prev td:nth-child(n),#prev#prev td.n,#prev#prev td.mn,#prev#prev td.mv{font-size:11.5pt!important;line-height:1.22!important;padding:1.2mm .7mm!important}
 #prev#prev th,#prev#prev th.mn{font-size:9pt!important;line-height:1.2!important;padding:1mm .5mm!important;letter-spacing:0!important}
 #prev#prev table:not(.v7) th:nth-child(1),#prev#prev table:not(.v7) th.mn:nth-child(1){width:10.5%!important}
 #prev#prev table:not(.v7) th:nth-child(2),#prev#prev table:not(.v7) th.mn:nth-child(2){width:9.3%!important}
@@ -1844,7 +1844,7 @@ html body main#v-nyumbani.view.rm-fit div.acts .act-card::after{display:none!imp
 #prev#prev table:not(.v7) th:nth-child(12),#prev#prev table:not(.v7) th.mn:nth-child(12){width:5.5%!important}
 }
 .rw-box #prev#prev table{min-width:0!important;width:100%!important;table-layout:fixed}
-.rw-box #prev#prev td,.rw-box #prev#prev td:nth-child(n),.rw-box #prev#prev td.n,.rw-box #prev#prev td.mn,.rw-box #prev#prev td.mv{font-size:12pt!important;line-height:1.22!important;padding:1.2mm .7mm!important}
+.rw-box #prev#prev td,.rw-box #prev#prev td:nth-child(n),.rw-box #prev#prev td.n,.rw-box #prev#prev td.mn,.rw-box #prev#prev td.mv{font-size:11.5pt!important;line-height:1.22!important;padding:1.2mm .7mm!important}
 .rw-box #prev#prev th,.rw-box #prev#prev th.mn{font-size:9pt!important;line-height:1.2!important;padding:1mm .5mm!important;letter-spacing:0!important}
 .rw-box #prev#prev table:not(.v7) th:nth-child(1),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(1){width:10.5%!important}
 .rw-box #prev#prev table:not(.v7) th:nth-child(2),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(2){width:9.3%!important}
@@ -1858,6 +1858,23 @@ html body main#v-nyumbani.view.rm-fit div.acts .act-card::after{display:none!imp
 .rw-box #prev#prev table:not(.v7) th:nth-child(10),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(10){width:9.1%!important}
 .rw-box #prev#prev table:not(.v7) th:nth-child(11),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(11){width:10.2%!important}
 .rw-box #prev#prev table:not(.v7) th:nth-child(12),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(12){width:5.5%!important}
+</style>
+<style id="az-namba-kurasa">
+@page{@bottom-center{content:counter(page);font:10pt Arial,sans-serif;color:#000}}
+</style>
+<style id="az-mwezi-wima">
+@media print{#prev#prev td.mv,#prev#prev td.mh,.rw-box #prev#prev td.mv,.rw-box #prev#prev td.mh{writing-mode:vertical-rl!important;text-orientation:upright!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;text-align:center!important;vertical-align:middle!important;letter-spacing:0!important;font-weight:700;text-transform:uppercase}
+#prev#prev td.mh,.rw-box #prev#prev td.mh{font-size:9pt!important}}
+</style>
+<style id="az-jaza-ukurasa">
+@media print{
+html,body{margin:0!important;padding:0!important}
+main{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
+.view,.card,#prev,#prev.card,#prev#prev{margin:0!important;padding:0!important;border:0!important;max-width:none!important;width:100%!important}
+#prev#prev .wrap,.rw-box #prev#prev .wrap{margin:0!important;padding:0!important;overflow:visible!important}
+.rw-box,#rAllBox{margin:0!important;padding:0!important}
+#prev#prev table,.rw-box #prev#prev table{width:100%!important;max-width:none!important;margin:0!important}
+}
 </style>
 </head>
 <body>
@@ -2135,7 +2152,7 @@ window.rwSeatPrint=function(doc,slips){
   var css="";
   [].forEach.call(doc.styleSheets,function(ss){try{[].forEach.call(ss.cssRules,function(r){css+=r.cssText+"\n"})}catch(e){}});
   var pages=[];
-  css=css.replace(/@page[^{]*\{[^}]*\}/g,function(m){pages.push(m);return ""});
+  css=css.replace(/@page[^{]*\{(?:[^{}]|\{[^{}]*\})*\}/g,function(m){pages.push(m);return ""});
   css=css.replace(/:root/g,":host")
          .replace(/(^|[^\w\-.#\[:"'])html(?![\w\-])/g,"$1.rwsh")
          .replace(/(^|[^\w\-.#\[:"'])body(?![\w\-])/g,"$1.rwsb");
@@ -2714,7 +2731,7 @@ function L(j){return String((isEn()?LABSX.en:LABSX.sw)[j]||"").toUpperCase()}
 function setLang(){
  var en=isEn(),le=(en||UI())&&S.info.somo!=="Kiswahili",tb=$("rows").parentNode;
  tb.classList.toggle("v7",isVII());
- tb.querySelector("thead tr").innerHTML=COLS().map(function(f,j){return "<th"+((isVII()&&isSmallK(f[0])?"vt7 ":"")+(f[0]==="maoni"?"mn":"")?" class='"+((isVII()&&isSmallK(f[0])?"vt7 ":"")+(f[0]==="maoni"?"mn":"")).trim()+"'":"")+">"+esc(colLbl(f,j))+"</th>"}).join("")+"<th class=\"act noprint\"></th>";
+ tb.querySelector("thead tr").innerHTML=COLS().map(function(f,j){return "<th"+((isVII()&&isSmallK(f[0])?"vt7 ":"")+(f[0]==="maoni"?"mn":"")?" class='"+((isVII()&&isSmallK(f[0])?"vt7 ":"")+(f[0]==="maoni"?"mn":"")).trim()+"'":"")+">"+(isVII()&&isSmallK(f[0])?"<span class='vtx'>"+esc(colLbl(f,j))+"</span>":esc(colLbl(f,j)))+"</th>"}).join("")+"<th class=\"act noprint\"></th>";
  $("pSomo").parentNode.firstChild.nodeValue=le?"SCHEME OF WORK FOR ":"AZIMIO LA ";
  var i=S.info;
  (function(){var N="<span class='tn'>"+esc(i.mwalimu?rwTC(i.mwalimu):"________")+"</span>",E=function(x){return esc(String(x==null?"":x))},sp="&nbsp;&nbsp; ";$("pMeta").innerHTML=le?"School: "+E(i.shule||"________")+sp+"Teacher: "+N+sp+"Class: "+E(CL(i.darasa))+sp+"Subject: "+E(X(i.somo||""))+sp+"Year: "+E(i.mwaka||"")+sp+E(tl(true)):"Shule: "+E(i.shule||"________")+sp+"Mwalimu: "+N+sp+"Darasa: "+E(drs(i.darasa))+sp+"Somo: "+E(i.somo||"")+sp+"Mwaka: "+E(i.mwaka||"")+sp+E(tl(false))})();
@@ -5607,7 +5624,7 @@ window.rwPdfFb=function(){
   html2pdf().set({margin:8,filename:window.rwFn(t)+".pdf",image:{type:"jpeg",quality:.95},html2canvas:{scale:sc,backgroundColor:"#fff",windowWidth:W,scrollX:0,scrollY:0,logging:false},jsPDF:{unit:"mm",format:rwEff(opts(),t).p==="a3"?"a3":"a4",orientation:land?"landscape":"portrait"},pagebreak:{mode:["css","legacy"],avoid:["tr",".rw-sign"]}}).from(box).save().then(function(){toast("PDF imehifadhiwa ✓")}).catch(function(){note("Imeshindikana kutengeneza PDF.")}).then(function(){hold.remove();clean()})},
   function(){clean();note("PDF inahitaji mtandao mara ya kwanza. Washa intaneti kisha jaribu tena.")})};
 function wdoc(t){var m=MAP[t],el=$(m.id);if(el.hidden){note("Chagua darasa, somo na mwaka kwanza.");return}
- var l=land(t),c=mk(t,1);[].forEach.call(c.querySelectorAll('td.mv'),function(e){e.innerHTML=Array.from(e.textContent.trim().toUpperCase().replace(/\s+/g,'')).map(function(ch){return ch.replace(/&/g,'&amp;').replace(/</g,'&lt;')}).join('<br>');e.setAttribute('style','text-align:center;vertical-align:middle;font-weight:bold')});var x='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+window.rwFn(t)+'</title><style>@page S{size:'+(rwEff(opts(),t).p==='a3'?(l?'1190.6pt 841.9pt;mso-page-orientation:landscape':'841.9pt 1190.6pt'):(l?'841.9pt 595.3pt;mso-page-orientation:landscape':'595.3pt 841.9pt'))+';margin:36pt}div.S{page:S}body{font:10pt Arial}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3pt;font:9pt Arial;vertical-align:top}th{background:#ddd}.pr-head{text-align:center;font-weight:bold}</style></head><body><div class="S">'+c.outerHTML+'</div></body></html>';
+ var l=land(t),c=mk(t,1);[].forEach.call(c.querySelectorAll('td.mv,td.mh'),function(e){e.innerHTML=Array.from(e.textContent.trim().toUpperCase().replace(/\s+/g,'')).map(function(ch){return ch.replace(/&/g,'&amp;').replace(/</g,'&lt;')}).join('<br>');e.setAttribute('style','text-align:center;vertical-align:middle;font-weight:bold')});var x='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+window.rwFn(t)+'</title><style>@page S{size:'+(rwEff(opts(),t).p==='a3'?(l?'1190.6pt 841.9pt;mso-page-orientation:landscape':'841.9pt 1190.6pt'):(l?'841.9pt 595.3pt;mso-page-orientation:landscape':'595.3pt 841.9pt'))+';margin:36pt}div.S{page:S}body{font:10pt Arial}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3pt;font:9pt Arial;vertical-align:top}th{background:#ddd}.pr-head{text-align:center;font-weight:bold}</style></head><body><div class="S">'+c.outerHTML+'</div></body></html>';
  dlf(new Blob(["\ufeff",x],{type:"application/msword"}),window.rwFn(t)+".doc");toast("Word imehifadhiwa ✓")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-rw]");if(!b)return;var a=b.getAttribute("data-rw");
  if(a==="gen")$("gen").click();else if(a==="wn"){$("wN").scrollIntoView({behavior:"smooth"});$("wN").focus()}else if(a==="pdf")pdf(b.getAttribute("data-t"));else if(a==="wa")waShare(b.getAttribute("data-t"));else if(a==="doc")wdoc(b.getAttribute("data-t"))});
@@ -5652,7 +5669,7 @@ $("rwX").onclick=$("rwNo").onclick=function(){d.close()};
 d.addEventListener("close",function(){if(!PG)window.dispatchEvent(new Event("afterprint"));PG=0});
 $("rwGo").onclick=function(){var o0=rd(),o=rwEff(o0,curKey()||"x");try{oSet.call(ls,"rw-print",JSON.stringify(o0))}catch(e){}PG=1;d.close();
  var st=document.getElementById("rwPS");if(st)st.remove();
- if(o.o!=="auto"||o.p==="a3"){var pl=o.o==="p"||(o.o==="auto"&&curV==="andalio");st=document.createElement("style");st.id="rwPS";st.textContent="@media print{@page{size:"+(o.p==="a3"?"A3 ":"A4 ")+(pl?"portrait":"landscape")+";margin:10mm}#prev>#azCover,#azCover .cv-box,#prev>#azComp{--cv-h:"+(o.p==="a3"?(pl?"400mm":"273mm"):(pl?"273mm":"186mm"))+";--cv-s:"+(o.p==="a3"?(pl?"1.2":"1.4"):(pl?".85":"1"))+"}}";document.head.appendChild(st)}
+ if(o.o!=="auto"||o.p==="a3"){var pl=o.o==="p"||(o.o==="auto"&&curV==="andalio");st=document.createElement("style");st.id="rwPS";st.textContent="@media print{@page{size:"+(o.p==="a3"?"A3 ":"A4 ")+(pl?"portrait":"landscape")+";margin:4mm 4mm 8mm 4mm}#prev>#azCover,#azCover .cv-box,#prev>#azComp{--cv-h:"+(o.p==="a3"?(pl?"404mm":"281mm"):(pl?"281mm":"194mm"))+";--cv-s:"+(o.p==="a3"?(pl?"1.2":"1.4"):(pl?".85":"1"))+"}}";document.head.appendChild(st)}
  setTimeout(function(){bypass=true;try{oPrint()}finally{bypass=false}},60)};
 function undecor(){[].forEach.call(document.querySelectorAll(".rw-logo,.rw-sign"),function(e){if(!e.closest(".rw-box"))e.remove()})}
 window.addEventListener("beforeprint",function(){undecor();var o=rwEff(opts(),curKey()||"x");[].forEach.call(document.querySelectorAll(".pr-head"),function(hd){if(o.logo)hd.insertAdjacentHTML("afterbegin",'<img class="rw-logo" src="'+o.logo+'" alt="">');if(o.sg&&hd.parentNode)hd.parentNode.insertAdjacentHTML("beforeend",signHtml(o))})});
