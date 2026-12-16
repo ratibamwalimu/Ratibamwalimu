@@ -1824,6 +1824,41 @@ html body main#v-nyumbani.view.rm-fit div.acts .act-card::after{display:none!imp
 <style id="slashFix">/* Kujisomea/Maktaba: ikitosha mstari mmoja; ikikatika, ikatike kwenye / tu */
 @media print{.sp,#rTbl .sp,#rTbl .rkn .cell .sp,#rTbl .rkn td.cc .sp{display:inline-block!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;max-width:none!important}}
 </style>
+<style id="az-maandishi-makubwa">
+/* Azimio: maandishi yanayosomeka kwenye karatasi A4 mlalo */
+@media print{
+#prev#prev table{min-width:0!important;width:100%!important;table-layout:fixed}
+#prev#prev td,#prev#prev td:nth-child(n),#prev#prev td.n,#prev#prev td.mn,#prev#prev td.mv{font-size:12pt!important;line-height:1.22!important;padding:1.2mm .7mm!important}
+#prev#prev th,#prev#prev th.mn{font-size:9pt!important;line-height:1.2!important;padding:1mm .5mm!important;letter-spacing:0!important}
+#prev#prev table:not(.v7) th:nth-child(1),#prev#prev table:not(.v7) th.mn:nth-child(1){width:10.5%!important}
+#prev#prev table:not(.v7) th:nth-child(2),#prev#prev table:not(.v7) th.mn:nth-child(2){width:9.3%!important}
+#prev#prev table:not(.v7) th:nth-child(3),#prev#prev table:not(.v7) th.mn:nth-child(3){width:9.4%!important}
+#prev#prev table:not(.v7) th:nth-child(4),#prev#prev table:not(.v7) th.mn:nth-child(4){width:10.4%!important}
+#prev#prev table:not(.v7) th:nth-child(5),#prev#prev table:not(.v7) th.mn:nth-child(5){width:5.6%!important}
+#prev#prev table:not(.v7) th:nth-child(6),#prev#prev table:not(.v7) th.mn:nth-child(6){width:4%!important}
+#prev#prev table:not(.v7) th:nth-child(7),#prev#prev table:not(.v7) th.mn:nth-child(7){width:5%!important}
+#prev#prev table:not(.v7) th:nth-child(8),#prev#prev table:not(.v7) th.mn:nth-child(8){width:10%!important}
+#prev#prev table:not(.v7) th:nth-child(9),#prev#prev table:not(.v7) th.mn:nth-child(9){width:11%!important}
+#prev#prev table:not(.v7) th:nth-child(10),#prev#prev table:not(.v7) th.mn:nth-child(10){width:9.1%!important}
+#prev#prev table:not(.v7) th:nth-child(11),#prev#prev table:not(.v7) th.mn:nth-child(11){width:10.2%!important}
+#prev#prev table:not(.v7) th:nth-child(12),#prev#prev table:not(.v7) th.mn:nth-child(12){width:5.5%!important}
+}
+.rw-box #prev#prev table{min-width:0!important;width:100%!important;table-layout:fixed}
+.rw-box #prev#prev td,.rw-box #prev#prev td:nth-child(n),.rw-box #prev#prev td.n,.rw-box #prev#prev td.mn,.rw-box #prev#prev td.mv{font-size:12pt!important;line-height:1.22!important;padding:1.2mm .7mm!important}
+.rw-box #prev#prev th,.rw-box #prev#prev th.mn{font-size:9pt!important;line-height:1.2!important;padding:1mm .5mm!important;letter-spacing:0!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(1),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(1){width:10.5%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(2),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(2){width:9.3%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(3),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(3){width:9.4%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(4),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(4){width:10.4%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(5),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(5){width:5.6%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(6),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(6){width:4%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(7),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(7){width:5%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(8),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(8){width:10%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(9),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(9){width:11%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(10),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(10){width:9.1%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(11),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(11){width:10.2%!important}
+.rw-box #prev#prev table:not(.v7) th:nth-child(12),.rw-box #prev#prev table:not(.v7) th.mn:nth-child(12){width:5.5%!important}
+</style>
 </head>
 <body>
 <header>
@@ -6652,7 +6687,7 @@ html body .act-card[data-go="nukuu"],html body .act-card[data-go="mipangilio"]{b
 var wI=0,WS=["Ungependa kuandaa maazimio ya kazi leo?","Ungependa kuandaa maandalio ya somo leo?","Karibu! Ungependa kuandaa ratiba ya vipindi leo?","Tafadhari pakua app"],WE=["Prepare schemes of work today.","Would you like to prepare lesson plans today?","Would you like to prepare a timetable today?","Please download the app"];
 function txt(){var h=new Date().getHours(),en=(document.documentElement.getAttribute("lang")||"").indexOf("en")===0;
 if(en)return[(h<12?"Good morning":h<16?"Good afternoon":"Good evening")+", Teacher",WE[wI%WE.length]];
-return["Habari za "+(h<12?"asubuhi":h<16?"mchana":"jioni")+", Mwalimu",WS[wI%WS.length]]}
+return["Habari za "+(h<4?"usiku":h<6?"alfajiri":h<12?"asubuhi":h<16?"mchana":h<19?"jioni":"usiku")+", Mwalimu",WS[wI%WS.length]]}
 function put(){var v=document.getElementById("v-nyumbani");if(!v)return;
 var g=document.getElementById("rmGreet"),t=txt();
 if(!g){var hero=v.querySelector(".rw-hero"),top=v.querySelector(".rw-brand-top");
