@@ -1955,6 +1955,45 @@ main{max-width:none!important;width:100%!important;margin:0!important;padding:0!
  </section>
 </main>
 
+<style id="az-jaza-safu">
+/* Uchapishaji: seli zilizounganishwa hutenganishwa ili ukurasa ujae kabla ya kwenda unaofuata */
+#prev tbody.azp{display:none}
+@media print{
+#prev#prev tbody#rows.azsrc{display:none!important}
+#prev#prev tbody.azp{display:table-row-group!important}
+#prev#prev tbody.azp td.jm{text-align:center!important;font-weight:700}
+#prev#prev tbody.azp td.jt{border-bottom-style:hidden!important}
+#prev#prev tbody.azp td.jc{border-top-style:hidden!important}
+}
+</style>
+<script>
+(function(){
+ var src=document.getElementById("rows");if(!src)return;
+ function build(){
+  var t=src.parentNode,old=t.querySelector("tbody.azp");if(old)old.remove();
+  src.classList.remove("azsrc");
+  if(!src.querySelector("td[rowspan]"))return;
+  var out=document.createElement("tbody");out.className="azp";
+  var carry=[];
+  [].forEach.call(src.rows,function(r){
+   var tr=r.cloneNode(false),cells=[].slice.call(r.cells),col=0,i=0;
+   while(i<cells.length||carry.slice(col).some(Boolean)){
+    var c=carry[col];
+    if(c){var e=c.td.cloneNode(false);e.removeAttribute("rowspan");e.className=c.td.className.replace(/\b(mv|mh|jt)\b/g,"")+" jc";if(--c.left>0)e.className+=" jt";else carry[col]=null;tr.appendChild(e);col++;continue}
+    if(i>=cells.length){col++;continue}
+    var td=cells[i++],d=td.cloneNode(true),n=td.rowSpan;
+    if(/\b(mv|mh)\b/.test(d.className)){d.innerHTML=Array.from(d.textContent.trim().toUpperCase().replace(/\s+/g,"")).join("<br>");d.className="jm"}
+    if(n>1){d.removeAttribute("rowspan");d.classList.add("jt");carry[col]={td:d,left:n-1}}
+    tr.appendChild(d);col+=td.colSpan
+   }
+   out.appendChild(tr)
+  });
+  t.insertBefore(out,src.nextSibling);src.classList.add("azsrc")
+ }
+ new MutationObserver(build).observe(src,{childList:true,subtree:true,characterData:true});
+ window.addEventListener("beforeprint",build);build()
+})();
+</script>
 <main class="view" id="v-andalio">
  <section class="card noprint card-logo"><h2>Taarifa za andalio</h2>
   <div class="grid" id="adInfo" style="margin-bottom:12px">
@@ -4014,31 +4053,25 @@ function azXlsxBuild(){
    var k=f[0],p=PL[ri][k];if(p===0)return;
    var n=(p&&p.n>1)?p.n:1,v=(p&&p.v!==undefined)?p.v:colVal(r,k);v=tv(v);
    var rot=0;
-   if(k==="mwezi"&&v){v=v.toUpperCase();rot=90}
+   if(k==="mwezi"&&v){v=Array.from(v.toUpperCase().replace(/\s+/g,"")).join("\n")}
    cs.push({j:j,k:k,n:n,v:v,rot:rot,sm:isSmallK(k)});
-   if(n===1){h=Math.max(h,rot?Math.ceil(v.length*9.4+10):need(v,W[j]))}});
+   h=Math.max(h,need(v,W[j]))});
   cells.push({ban:0,r:r,cs:cs});ht.push(h)});
- /* seli zilizounganishwa wima: ongeza urefu ikiwa maandishi yanazidi */
- cells.forEach(function(c,ri){if(c.ban)return;c.cs.forEach(function(x){
-  if(x.n<=1)return;var s=0;for(var q=ri;q<ri+x.n&&q<ht.length;q++)s+=ht[q];
-  var nd=x.rot?Math.ceil(x.v.length*9.4+10):need(x.v,W[x.j]);
-  if(nd>s){var last=Math.min(ri+x.n-1,ht.length-1);ht[last]+=nd-s}})});
  cells.forEach(function(c,ri){
   var r=c.r,bg=r.kind==="b"?"F3ECD2":r.kind==="x"?"E8EEEE":null,rr=t0+ri;
   ws.getRow(rr).height=Math.min(409,ht[ri]);
   if(c.ban){put(rr,1,N,c.t,{b:1,i:r.kind==="b",h:"center",v:"middle",fill:bg||"F3ECD2",bd:1});return}
+  /* Hakuna merge ya wima: ukurasa unajaa kisha kundi linaendelea ukurasa unaofuata */
   c.cs.forEach(function(x){
    var col=x.j+1,ctr=x.sm||x.k==="rejea";
-   put(rr,col,col,x.v,{h:ctr?"center":"left",v:(x.k==="rejea"||x.rot)?"middle":"top",bd:0,rot:x.rot,i:r.kind==="b",fill:bg});
-   var er=rr+x.n-1;
-   if(x.n>1){ws.mergeCells(rr,col,er,col)}
-   for(var q=rr;q<=er;q++)ws.getCell(q,col).border=BR;
-   var ce=ws.getCell(rr,col);ce.alignment={horizontal:ctr?"center":"left",vertical:(x.k==="rejea"||x.rot||x.sm)?"middle":"top",wrapText:true,textRotation:x.rot||0}});
-  /* hakikisha kila seli ya safu ina mistari (hata zisizo na maandishi) */
-  for(var q=1;q<=N;q++){var cc=ws.getCell(rr,q);if(!cc.border||!cc.border.top)cc.border=BR}});
+   for(var q=0;q<x.n;q++){
+    var ce=ws.getCell(rr+q,col),bd={left:thin,right:thin};
+    if(q===0){put(rr,col,col,x.v,{h:ctr?"center":"left",v:"top",i:r.kind==="b",b:x.k==="mwezi"});bd.top=thin}
+    if(q===x.n-1)bd.bottom=thin;
+    ce.border=bd;if(bg)ce.fill=fill(bg)}});});
  /* ===== MIPANGILIO YA UCHAPISHAJI ===== */
  ws.pageSetup={paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,
-  margins:{left:.25,right:.25,top:.75,bottom:.75,header:.3,footer:.3},printTitlesRow:hr+":"+hr};
+  margins:{left:.16,right:.16,top:.16,bottom:.32,header:.05,footer:.08},printTitlesRow:hr+":"+hr};
  ws.headerFooter.oddFooter="&C&\"Arial,Regular\"&10"+(en?"Page ":"Ukurasa ")+"&P"+(en?" of ":" wa ")+"&N";
  wb.xlsx.writeBuffer().then(function(buf){
   var bl=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
@@ -6050,7 +6083,7 @@ window.rwPdfFb=function(){
   html2pdf().set({margin:8,filename:window.rwFn(t)+".pdf",image:{type:"jpeg",quality:.95},html2canvas:{scale:sc,backgroundColor:"#fff",windowWidth:W,scrollX:0,scrollY:0,logging:false},jsPDF:{unit:"mm",format:rwEff(opts(),t).p==="a3"?"a3":"a4",orientation:land?"landscape":"portrait"},pagebreak:{mode:["css","legacy"],avoid:["tr",".rw-sign"]}}).from(box).toPdf().get("pdf").then(function(p){var n=p.internal.getNumberOfPages(),w=p.internal.pageSize.getWidth(),h=p.internal.pageSize.getHeight();for(var q=1;q<=n;q++){p.setPage(q);p.setFont("helvetica","normal");p.setFontSize(10);p.setTextColor(0,0,0);p.text(String(q),w/2,h-3.5,{align:"center"})}}).save().then(function(){toast("PDF imehifadhiwa ✓")}).catch(function(){note("Imeshindikana kutengeneza PDF.")}).then(function(){hold.remove();clean()})},
   function(){clean();note("PDF inahitaji mtandao mara ya kwanza. Washa intaneti kisha jaribu tena.")})};
 function wdoc(t){var m=MAP[t],el=$(m.id);if(el.hidden){note("Chagua darasa, somo na mwaka kwanza.");return}
- var l=land(t),c=mk(t,1);[].forEach.call(c.querySelectorAll('td.mv,td.mh'),function(e){e.innerHTML=Array.from(e.textContent.trim().toUpperCase().replace(/\s+/g,'')).map(function(ch){return ch.replace(/&/g,'&amp;').replace(/</g,'&lt;')}).join('<br>');e.setAttribute('style','text-align:center;vertical-align:middle;font-weight:bold')});var x='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+window.rwFn(t)+'</title><style>@page S{size:'+(rwEff(opts(),t).p==='a3'?(l?'1190.6pt 841.9pt;mso-page-orientation:landscape':'841.9pt 1190.6pt'):(l?'841.9pt 595.3pt;mso-page-orientation:landscape':'595.3pt 841.9pt'))+';margin:36pt;mso-footer:f1}div.S{page:S}p.MsoFooter{text-align:center;font:10pt Arial;margin:0}body{font:10pt Arial}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3pt;font:9pt Arial;vertical-align:top}th{background:#ddd}.pr-head{text-align:center;font-weight:bold}'+(t==='az'?'td,td p{font-size:12pt}':'')+'</style></head><body><div class="S">'+c.outerHTML+'</div><div style="mso-element:footer" id="f1"><p class="MsoFooter"><span style="mso-field-code:\' PAGE \'"></span></p></div></body></html>';
+ var l=land(t),c=mk(t,1);[].forEach.call(c.querySelectorAll('tbody.azp'),function(e){e.remove()});[].forEach.call(c.querySelectorAll('td.mv,td.mh'),function(e){e.innerHTML=Array.from(e.textContent.trim().toUpperCase().replace(/\s+/g,'')).map(function(ch){return ch.replace(/&/g,'&amp;').replace(/</g,'&lt;')}).join('<br>');e.setAttribute('style','text-align:center;vertical-align:middle;font-weight:bold')});var x='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+window.rwFn(t)+'</title><style>@page S{size:'+(rwEff(opts(),t).p==='a3'?(l?'1190.6pt 841.9pt;mso-page-orientation:landscape':'841.9pt 1190.6pt'):(l?'841.9pt 595.3pt;mso-page-orientation:landscape':'595.3pt 841.9pt'))+';margin:36pt;mso-footer:f1}div.S{page:S}p.MsoFooter{text-align:center;font:10pt Arial;margin:0}body{font:10pt Arial}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3pt;font:9pt Arial;vertical-align:top}th{background:#ddd}.pr-head{text-align:center;font-weight:bold}'+(t==='az'?'td,td p{font-size:12pt}':'')+'</style></head><body><div class="S">'+c.outerHTML+'</div><div style="mso-element:footer" id="f1"><p class="MsoFooter"><span style="mso-field-code:\' PAGE \'"></span></p></div></body></html>';
  dlf(new Blob(["\ufeff",x],{type:"application/msword"}),window.rwFn(t)+".doc");toast("Word imehifadhiwa ✓")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-rw]");if(!b)return;var a=b.getAttribute("data-rw");
  if(a==="gen")$("gen").click();else if(a==="wn"){$("wN").scrollIntoView({behavior:"auto"});$("wN").focus()}else if(a==="pdf")pdf(b.getAttribute("data-t"));else if(a==="doc")wdoc(b.getAttribute("data-t"))});
