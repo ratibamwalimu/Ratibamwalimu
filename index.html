@@ -1876,6 +1876,16 @@ main{max-width:none!important;width:100%!important;margin:0!important;padding:0!
 #prev#prev table,.rw-box #prev#prev table{width:100%!important;max-width:none!important;margin:0!important}
 }
 </style>
+<style id="exStyle">
+#expdlg #exXls,#expdlg #exPdf{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;min-height:68px;border:0;border-radius:16px;color:#fff;cursor:pointer;transition:transform .08s}
+#expdlg #exXls:active,#expdlg #exPdf:active{transform:scale(.98)}
+#expdlg #exXls{background:linear-gradient(135deg,#16a34a,#0f7a37);box-shadow:0 8px 18px -8px rgba(22,163,74,.8)}
+#expdlg #exPdf{background:linear-gradient(135deg,#ef4444,#c2260f);box-shadow:0 8px 18px -8px rgba(220,38,38,.8)}
+#expdlg .exI{flex:none;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+#expdlg .exT{display:flex;flex-direction:column;gap:2px;min-width:0}
+#expdlg .exT b{font-size:16px;font-weight:800;line-height:1.2}
+#expdlg .exT small{font-size:12.5px;font-weight:500;opacity:.9}
+</style>
 </head>
 <body>
 <header>
@@ -2559,11 +2569,11 @@ html body main#v-mipangilio.view section.card details>summary{border-radius:14px
  <div class="md-card">
   <div class="cf-body">
    <h2 id="exT">Chagua muundo</h2>
-   <p id="exM">Unataka kupata azimio kama PDF au Excel?</p>
+   <p id="exM">Unataka kupata azimio kama Excel au PDF?</p>
   </div>
   <div class="md-foot" style="flex-direction:column;align-items:stretch">
-   <button class="acc" id="exPdf" type="button" style="flex:none;width:100%">PDF</button>
    <button class="info" id="exXls" type="button" style="flex:none;width:100%">Excel (.xlsx)</button>
+   <button class="acc" id="exPdf" type="button" style="flex:none;width:100%">PDF</button>
    <button class="sec" id="exNo" type="button" style="flex:none;width:100%">Funga</button>
   </div>
  </div>
@@ -4082,38 +4092,30 @@ function xlShow(bl,fn,en){
  var d=document.getElementById("xldlg");
  if(!d){d=document.createElement("dialog");d.id="xldlg";d.className="md sm";
   d.innerHTML='<div class="md-card"><div class="cf-body"><h2 id="xlT"></h2><p id="xlM"></p></div><div class="md-foot" style="flex-direction:column;align-items:stretch">'
-   +'<button class="acc" id="xlSave" type="button" style="flex:none;width:100%"></button>'
    +'<a id="xlLnk" style="display:block;text-align:center;padding:14px;border-radius:12px;background:#2563eb;color:#fff;font-weight:700;text-decoration:none;margin-top:8px"></a>'
    +'<button class="sec" id="xlNo" type="button" style="flex:none;width:100%"></button></div></div>';
   document.body.appendChild(d);
   d.addEventListener("click",function(e){if(e.target===d)d.close()})}
- var url=URL.createObjectURL(bl),fl=null;try{fl=new File([bl],fn,{type:bl.type})}catch(_){}
+ var url=URL.createObjectURL(bl);
+ var msg=document.getElementById("xlM"),lk=document.getElementById("xlLnk"),no=document.getElementById("xlNo");
+ var where=en?"You will find it in the “Downloads” folder of your device (Files app), or in Chrome: menu ⋮ → Downloads."
+  :"Utalikuta kwenye folda ya “Downloads” (Vipakuliwa) ya kifaa chako kupitia programu ya Files, au kwenye Chrome: menyu ⋮ → Downloads (Vipakuliwa).";
  document.getElementById("xlT").textContent=en?"Excel is ready":"Excel iko tayari";
- document.getElementById("xlM").textContent=(en?"File: ":"Faili: ")+fn+(en?". After saving, open it in Excel, WPS or Google Sheets — you can edit everything.":". Ukishahifadhi, ifungue kwenye Excel, WPS au Google Sheets — unaweza kuhariri (edit) kila kitu.");
- var sv=document.getElementById("xlSave"),lk=document.getElementById("xlLnk"),no=document.getElementById("xlNo");
- sv.textContent=en?"Save as… / Share":"Hifadhi kama… / Shiriki";
- lk.textContent=en?"Download directly":"Pakua moja kwa moja";lk.href=url;lk.download=fn;
+ msg.textContent=(en?"File: ":"Faili: ")+fn+". "+where;
+ lk.textContent=en?"Download":"Pakua moja kwa moja";lk.href=url;lk.download=fn;
  no.textContent=en?"Close":"Funga";
- function fin(){xlToast(en?"Excel saved ✓":"Excel imehifadhiwa ✓")}
- function viaLink(){var a=document.createElement("a");a.href=url;a.download=fn;a.style.display="none";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);fin()}
- sv.onclick=function(){
-  if(window.showSaveFilePicker){
-   window.showSaveFilePicker({suggestedName:fn,types:[{description:"Excel",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]})
-    .then(function(h){return h.createWritable().then(function(w){return w.write(bl).then(function(){return w.close()})})}).then(function(){d.close();fin()})
-    .catch(function(e){if(!e||e.name!=="AbortError")viaLink()});return}
-  if(fl&&navigator.canShare&&navigator.share&&navigator.canShare({files:[fl]})){
-   navigator.share({files:[fl],title:fn}).then(function(){d.close();fin()}).catch(function(e){if(!e||e.name!=="AbortError")viaLink()});return}
-  viaLink()};
- lk.onclick=function(){setTimeout(function(){d.close();fin()},400)};
+ lk.onclick=function(){
+  document.getElementById("xlT").textContent=en?"Downloading ✓":"Faili linapakuliwa ✓";
+  msg.textContent=where+(en?" File name: ":" Jina la faili: ")+fn};
  no.onclick=function(){d.close()};
  d.onclose=function(){setTimeout(function(){URL.revokeObjectURL(url)},60000)};
  d.showModal()}
 function exOpen(){
  var e=isEn(),d=$("expdlg");
  $("exT").textContent=e?"Choose a format":"Chagua muundo";
- $("exM").textContent=e?"How would you like to get your scheme of work?":"Unataka kupata azimio kama PDF au Excel?";
- $("exPdf").innerHTML=(e?"PDF — Print / Save":"PDF — Chapisha / Hifadhi")+"<small style='display:block;font-weight:400;opacity:.85'>"+(e?"Opens the print screen":"Hufungua skrini ya kuchapisha")+"</small>";
- $("exXls").innerHTML=(e?"Excel (.xlsx)":"Excel (.xlsx)")+"<small style='display:block;font-weight:400;opacity:.85'>"+(e?"Editable spreadsheet":"Jedwali unaloweza kuedit")+"</small>";
+ $("exM").textContent=e?"How would you like to get your scheme of work?":"Unataka kupata azimio kama Excel au PDF?";
+ $("exPdf").innerHTML='<span class="exI"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="exT"><b>'+(e?"PDF — Print / Save":"PDF — Chapisha / Hifadhi")+'</b><small>'+(e?"Opens the print screen":"Hufungua skrini ya kuchapisha")+'</small></span>';
+ $("exXls").innerHTML='<span class="exI"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M9.5 4v16M15 4v16"/></svg></span><span class="exT"><b>'+("Excel (.xlsx)")+'</b><small>'+(e?"Editable spreadsheet":"Jedwali unaloweza kuedit")+'</small></span>';
  $("exNo").textContent=e?"Close":"Funga";
  d.showModal()}
 $("exPdf").onclick=function(){$("expdlg").close();setTimeout(function(){azCover();azComp();pdfGo()},80)};
@@ -7570,7 +7572,7 @@ html body main#v-nyumbani.view.rm-fit div.acts .act-card span:not(.md-ico){font-
   c.fillStyle=GD;c.fillRect(cx-460,580,920,4);
   if(w.s){c.fillStyle=NV;c.font="800 40px "+F;var sh=w.s;if(!/^(SHULE|SCHOOL)/.test(sh))sh=(EN()?"SCHOOL: ":"SHULE: ")+sh;c.fillText(sh,cx,648)}
   c.fillStyle="#374151";c.font="800 46px "+F;c.fillText(head(t),cx,728);
-  c.fillStyle="#374151";c.font='400 42px "Times New Roman",Times,"Liberation Serif",serif'; /* Times Roman ~20pt kwenye A4 */
+  c.fillStyle="#374151";c.font='300 40px Roboto,"Plus Jakarta Sans","Segoe UI",sans-serif'; /* herufi nyembamba */
   var body=EN()?"Congratulations! You used the Ratibamwalimu system with great skill to create "+what(t,list.length)+". Thank you for trusting this system and for your effort to improve lesson preparation.":"Hongera sana! Umetumia mfumo wa Ratibamwalimu kwa weledi kutengeneza "+what(t,list.length)+". Asante kwa kuamini mfumo huu na kwa juhudi zako za kuboresha maandalizi ya ufundishaji.";
   var ln=wrap(c,body,cx,785,1080,50,1);
   var so=[];list.forEach(function(x){if(x.l&&so.indexOf(x.l)<0)so.push(x.l)});
