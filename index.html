@@ -7285,6 +7285,20 @@ function reKisw(){if(lang!=='en')return;setTimeout(function(){obsOff();try{resto
 document.addEventListener('click',function(e){try{if(e.target.closest&&e.target.closest('#tabs,[data-go]')){reKisw();setTimeout(reKisw,500)}}catch(x){}});
 ['somo','aSomo','darasa','gen'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener(id==='gen'?'click':'change',function(){reKisw();setTimeout(reKisw,500)})});
 window.rwMap=MAP;window.rwTx=function(k){return Object.prototype.hasOwnProperty.call(MAP,k)?MAP[k]:k};window.rwSetLang=set;window.rwTr=function(x){if(lang!=='en')return x;if(kiswAd())return x;try{var va_=document.getElementById('v-azimio'),sm_=document.getElementById('somo');if(va_&&va_.classList.contains('on')&&sm_&&sm_.value==='Kiswahili')return x;var vd_=document.getElementById('v-andalio'),as_=document.getElementById('aSomo');if(vd_&&vd_.classList.contains('on')&&as_&&as_.value==='Kiswahili')return x}catch(e_){}var k=norm(x);if(Object.prototype.hasOwnProperty.call(MAP,k))return MAP[k];var d=trDate(k);if(d===null)d=trRule(k);return d===null?x:d};
+/* Marekebisho ya tafsiri: tafuta pia bila kujali HERUFI KUBWA, namba za umahiri, nukta za mwisho na mistari mingi */
+(function(){var base=window.rwTr,IDX=null,NUM=/^((?:\d+(?:\.\d+)*\.?|[a-z]\))\s+)/;
+ function key(t){return norm(String(t)).replace(NUM,'').replace(/[\s.;,:]+$/,'').toLowerCase()}
+ function one(x){var r=base(x);
+  var tm=/^TET \(2023\), (.+?) kitabu cha mwanafunzi (.+)$/.exec(r);if(tm)return 'TET (2023), '+(MAP[tm[1]]||tm[1])+" pupil's book "+tm[2];
+  if(norm(x)==='Mitihani na majaribio')return 'Examinations and tests';
+  if(r!==x||!x.trim())return r;
+  if(!IDX){IDX={};Object.keys(MAP).forEach(function(k){var q=key(k);if(q&&!IDX[q])IDX[q]=String(MAP[k])})}
+  var h=IDX[key(x)];if(!h)return x;
+  var n=norm(x),p=(n.match(NUM)||[''])[0],end=(n.match(/[.;:]$/)||[''])[0];
+  h=h.replace(NUM,'').replace(/[\s.;,:]+$/,'');
+  if(n===n.toUpperCase())h=h.toUpperCase();
+  return p+h+end}
+ window.rwTr=function(x){if(lang!=='en'||typeof x!=='string')return x;return x.indexOf('\n')<0?one(x):x.split('\n').map(one).join('\n')}})();
 })();
 </script>
 <script id="rwOwAdLang">(function(){var im=document.getElementById('owAd');if(!im)return;var sw=im.getAttribute('src')||'';var en=sw.replace('font-size=%2220%22%20fill=%22%23E8601A%22%3EKuunganisha%20Elimu%20na%20Teknolojia','font-size=%2218%22%20fill=%22%23E8601A%22%3EConnecting%20Education%20and%20Technology');if(en===sw)return;function ap(){var w=document.documentElement.lang==='en'?en:sw;if(im.getAttribute('src')!==w)im.setAttribute('src',w)}ap();new MutationObserver(ap).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();</script>
@@ -7905,6 +7919,13 @@ html body .ow-ct .t{width:100%;min-width:0}
 html body .ow-ct .t b,html body .ow-ct .t small{display:block;overflow-wrap:anywhere}
 html body .ow-ct .t small{font-size:11px}
 html body .ow-ct .go{width:100%!important;margin-top:auto!important}
+</style>
+<style id="rw-kuhusu-kubwa">
+html body main#v-mipangilio.view.on>section.card.rw-c1:not(#rwGuide):not(:has(details[open])),html body main#v-mipangilio.view.on>section.card.rw-c2:not(:has(details[open])){padding:26px 12px!important;min-height:200px;display:flex;flex-direction:column;justify-content:center}
+html body main#v-mipangilio.view.on>section.card.rw-c1:not(#rwGuide) .rw-about:not([open])>summary,html body main#v-mipangilio.view.on>section.card.rw-c2 .rw-about:not([open])>summary{gap:18px!important;justify-content:center!important}
+html body main#v-mipangilio.view.on>section.card.rw-c1:not(#rwGuide) .rw-about:not([open])>summary>span,html body main#v-mipangilio.view.on>section.card.rw-c2 .rw-about:not([open])>summary>span{font-size:calc(clamp(17px,4.8vw,24px)*var(--fs,1))!important;line-height:1.3!important;overflow-wrap:anywhere}
+html body main#v-mipangilio.view.on>section.card.rw-c1:not(#rwGuide) .rw-about:not([open])>summary>b,html body main#v-mipangilio.view.on>section.card.rw-c2 .rw-about:not([open])>summary>b{padding:10px 30px!important}
+html body main#v-mipangilio.view.on>section.card.rw-c1:not(#rwGuide) .rw-about:not([open])>summary>b::before,html body main#v-mipangilio.view.on>section.card.rw-c2 .rw-about:not([open])>summary>b::before{font-size:calc(16px*var(--fs,1))!important}
 </style>
 </body>
 </html>
