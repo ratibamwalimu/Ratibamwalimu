@@ -3485,7 +3485,7 @@ $("gen").onclick=function(){
    /* Zana tupu: rudia zana za safu iliyotangulia ya mada hiyo hiyo (kisha ya mwisho ya somo) */
    var zn=ac.zn||"";
    /* Safu inayovuka wiki nyingi (vipindi zaidi ya 10): gawanya kwa wiki kulingana na nafasi halisi ya vipindi vya kila wiki (ppw), si sawasawa */
-   if(pc.v>10&&pc.e>pc.s&&pc.c0!==undefined){
+   if((pc.v>10||somo==="Historia ya Tanzania na Maadili")&&pc.e>pc.s&&pc.c0!==undefined){
     var fs=true;
     for(var t=pc.s;t<=pc.e;t++){
      var lo=Math.max(pc.c0,t*ppw),hi=Math.min(pc.c0+pc.v,(t+1)*ppw),vt=hi-lo;if(vt<=0)continue;
