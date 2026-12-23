@@ -87,7 +87,7 @@ th{background:var(--acc);color:#fff;font-size:calc(12px*var(--fs,1))}
 td.n{text-align:center}
 table.v7 th{text-align:center;text-transform:uppercase;vertical-align:middle;font-size:calc(11px*var(--fs,1))}
 table.v7 th.vt7{writing-mode:horizontal-tb;transform:none;white-space:nowrap;padding:8px 4px;vertical-align:middle;text-align:center}table.v7 th.vt7>span.vtx{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;line-height:1.2;text-align:center}@media print{table.v7 th.vt7,#prev#prev table.v7 th.vt7{border:1px solid #000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}table.v7 th.vt7>span.vtx{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);overflow:visible}}
-table.v7 td{vertical-align:top;white-space:pre-line}
+table.v7 td{vertical-align:top;white-space:pre-line}td.wk{white-space:pre-line!important}
 .empty{color:var(--mut);text-align:center;padding:20px}
 table.cal{min-width:0;width:auto;margin:10px auto 0;font-size:calc(12px*var(--fs,1))}
 table.cal td{text-align:center}
@@ -2574,12 +2574,11 @@ html body main#v-mipangilio.view section.card details>summary{border-radius:14px
 <dialog id="expdlg" class="md sm" aria-labelledby="exT" aria-describedby="exM">
  <div class="md-card">
   <div class="cf-body">
-   <h2 id="exT">Chagua muundo</h2>
-   <p id="exM">Unataka kupata azimio kama Excel au PDF?</p>
+   <h2 id="exT">Pakua Excel</h2>
+   <p id="exM">Pata azimio lako kama faili la Excel.</p>
   </div>
   <div class="md-foot" style="flex-direction:column;align-items:stretch">
    <button class="info" id="exXls" type="button" style="flex:none;width:100%">Excel (.xlsx)</button>
-   <button class="acc" id="exPdf" type="button" style="flex:none;width:100%">PDF</button>
    <button class="sec" id="exNo" type="button" style="flex:none;width:100%">Funga</button>
   </div>
  </div>
@@ -2671,10 +2670,10 @@ function CS(){return COLS().length+1}
 /* Wiki za mwezi (1-4/5) kutoka tarehe za wiki: Jumatatu ya 1-7 = wiki 1, 8-14 = wiki 2, n.k. */
 function wkSp(v){var m=String(v).match(/\((\d+)(?:\/(\d+))?-(\d+)\/(\d+)\/(\d{4})\)\s*$/);if(!m)return null;
  var d1=+m[1],em=+m[4],m1=m[2]?+m[2]:em,y=+m[5],a=new Date(m1>em?y-1:y,m1-1,d1),z=new Date(y,em-1,+m[3]);z.setDate(z.getDate()-4);return[a,z]}
-function wkMo(v){var sp=wkSp(v);if(!sp)return String(v).replace(/\s*\(.*\)\s*$/,"");var a=sp[0],z=sp[1];
+function wkMo(v){var sp=wkSp(v);if(!sp)return String(v).replace(/\s*\(.*\)\s*$/,"").replace(/^\s*(\d+)\s*(?:-|\u2013|hadi)\s*(\d+)\s*$/,"$1\n\u2193\n$2").replace(/^\s*(\d+)\s*(?:&|na)\s*(\d+)\s*$/,"$1\n&\n$2");var a=sp[0],z=sp[1];
  function W(d){var w=Math.floor((d.getDate()-1)/7)+1;return w}
- var wa=W(a),wz=W(z);if(a.getMonth()!==z.getMonth()||a.getFullYear()!==z.getFullYear())return wa+" & "+wz;
- return wa===wz?String(wa):wa+"-"+wz}
+ var wa=W(a),wz=W(z);if(a.getMonth()!==z.getMonth()||a.getFullYear()!==z.getFullYear())return wa+(z-a>7*864e5?"\n\u2193\n":"\n&\n")+wz;
+ return wa===wz?String(wa):wa+"\n\u2193\n"+wz}
 function colVal(r,k){var v=(k==="shughuliMahususi"&&isVII())?(r.shughuliMahususi||r.shughuliKuu||""):r[k];if(k==="wiki"&&typeof v==="string")v=wkMo(v);if(k==="mwezi"&&typeof r.wiki==="string"){var sp=wkSp(r.wiki);if(sp&&(sp[0].getMonth()!==sp[1].getMonth()))v=(isEn()?MEN:MIEZI)[sp[0].getMonth()]+" – "+(isEn()?MEN:MIEZI)[sp[1].getMonth()]}return(k==="umahiriMkuu"&&typeof v==="string")?v.toUpperCase():v}
 function colLbl(f,j){return String(isVII()?(isEn()?f[2]:f[1]):L(FIELDS.indexOf(f))).toUpperCase()}
 function isSmallK(k){return k==="mwezi"||k==="wiki"||k==="vipindi"}
@@ -3053,7 +3052,7 @@ function renderRows(){
  if(!S.rows.length){b.innerHTML="<tr><td colspan='"+CS()+"' class='empty'><b>Hakuna safu bado</b><br>Bonyeza “Jaza azimio” kuanza.<br><button type='button' class='acc' data-rw='gen' style='margin-top:10px'>Jaza azimio</button></td></tr>";return}
  var PL=azPlan(S.rows);
  b.innerHTML=S.rows.map(function(r,i){
-  var c=COLS().map(function(f,j){var p=PL[i][f[0]];if(p===0)return "";var k=f[0],sm=isSmallK(k),cl=(sm?"n":"")+(k==="umahiriMkuu"?" um":"")+(k==="rejea"?" rj":"")+(k==="zanaUjifunzaji"?" zl":"")+(k==="maoni"?" mn":"")+(k==="mwezi"?(/\u2013/.test(String(colVal(r,k)))?" mh":" mv"):""),rs=(p&&p.n>1)?" rowspan='"+p.n+"'":"",v=(p&&p.v!==undefined)?p.v:colVal(r,k);return "<td"+(cl?" class='"+cl.trim()+"'":"")+rs+">"+esc(v)+"</td>"}).join("");
+  var c=COLS().map(function(f,j){var p=PL[i][f[0]];if(p===0)return "";var k=f[0],sm=isSmallK(k),cl=(sm?"n":"")+(k==="wiki"?" wk":"")+(k==="umahiriMkuu"?" um":"")+(k==="rejea"?" rj":"")+(k==="zanaUjifunzaji"?" zl":"")+(k==="maoni"?" mn":"")+(k==="mwezi"?(/\u2013/.test(String(colVal(r,k)))?" mh":" mv"):""),rs=(p&&p.n>1)?" rowspan='"+p.n+"'":"",v=(p&&p.v!==undefined)?p.v:colVal(r,k);return "<td"+(cl?" class='"+cl.trim()+"'":"")+rs+">"+esc(v)+"</td>"}).join("");
   var sep="";if(r.term!==undefined&&r.term!==lt){lt=r.term;sep=termRow(lt)}
   if(r.kind==="b"||r.ban)return sep+"<tr class='"+(r.kind==="b"?"brk":"exm")+" ban'><td colspan='"+CS()+"' style='text-align:center;font-weight:700'>"+esc(r.shughuliKuu)+" <span class='noprint'><button class='warn' data-e='"+i+"'>"+(isEn()?"Edit":"Hariri")+"</button> <button class='dng' data-d='"+i+"'>"+(isEn()?"Delete":"Futa")+"</button></span></td></tr>";
   return sep+"<tr"+(r.kind==="b"?" class='brk'":r.kind==="x"?" class='exm'":"")+">"+c+"<td class='act noprint'><button class='warn' data-e='"+i+"'>"+(isEn()?"Edit":"Hariri")+"</button> <button class='dng' data-d='"+i+"'>"+(isEn()?"Delete":"Futa")+"</button></td></tr>";
@@ -3084,7 +3083,7 @@ function openDlg(i){
 }
 $("dCancel").onclick=function(){$("dlg").close()};
 $("dSave").onclick=function(){
- var r=editIdx>=0?S.rows[editIdx]:{};COLS().forEach(function(f){r[f[0]]=$("f_"+f[0]).value.trim()});
+ var r=editIdx>=0?S.rows[editIdx]:{};COLS().forEach(function(f){var x=$("f_"+f[0]).value.trim();if(f[0]==="wiki"&&r.wiki&&x===String(colVal(r,"wiki")).replace(/\n/g,""))return;r[f[0]]=x});
  if(editIdx>=0)S.rows[editIdx]=r;else S.rows.push(r);
  save();renderRows();$("dlg").close();
 };
@@ -4126,13 +4125,11 @@ function xlShow(bl,fn,en){
  d.showModal()}
 function exOpen(){
  var e=UI(),d=$("expdlg");
- $("exT").textContent=e?"Choose a format":"Chagua muundo";
- $("exM").textContent=e?"How would you like to get your scheme of work?":"Unataka kupata azimio kama Excel au PDF?";
- $("exPdf").innerHTML='<span class="exI"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="exT"><b>'+(e?"PDF — Print / Save":"PDF — Chapisha / Hifadhi")+'</b><small>'+(e?"Opens the print screen":"Hufungua skrini ya kuchapisha")+'</small></span>';
+ $("exT").textContent=e?"Download Excel":"Pakua Excel";
+ $("exM").textContent=e?"Get your scheme of work as an Excel file.":"Pata azimio lako kama faili la Excel.";
  $("exXls").innerHTML='<span class="exI"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M9.5 4v16M15 4v16"/></svg></span><span class="exT"><b>'+("Excel (.xlsx)")+'</b><small>'+(e?"Editable spreadsheet":"Jedwali unaloweza kuhariri")+'</small></span>';
  $("exNo").textContent=e?"Close":"Funga";
  d.showModal()}
-$("exPdf").onclick=function(){$("expdlg").close();setTimeout(function(){azCover();azComp();pdfGo()},80)};
 $("exXls").onclick=function(){$("expdlg").close();setTimeout(azXlsx,60)};
 $("exNo").onclick=function(){$("expdlg").close()};
 $("expdlg").addEventListener("click",function(e){if(e.target===this)this.close()});
@@ -4566,7 +4563,7 @@ function adFromRow(i,sub){
  var f=A.f;
  f.umk=adInh(i,"umahiriMkuu");f.umh=adInh(i,"umahiriMahususi");
  var shp=sub?(sub.charAt(0).toUpperCase()+sub.slice(1)):(r.shughuliMahususi||"");f.shp=shp;f.shk=adShK(shp)||r.shughuliKuu||"";f.shm=adShM(shp)||shp;f.zana=r.zanaUjifunzaji||adInhG(i,"zanaUjifunzaji");f.rejea=r.rejea||adInh(i,"rejea");
- A.wk=r.wiki?[r.mwezi,colVal(r,"wiki")].filter(Boolean).join(" • "):(r.c?"Umahiri "+r.c:"");
+ A.wk=r.wiki?[r.mwezi,colVal(r,"wiki").replace(/\n\u2193\n/,"-").replace(/\n&\n/," & ")].filter(Boolean).join(" • "):(r.c?"Umahiri "+r.c:"");
  adSugg(i,sub);A.pick=i;[0,1,2,3].forEach(adUse);f.maoni=adMao(i,sub);f.tafakuri=adTaf(i,sub);f.tathmini=adTat(i,sub);
 }
 function adMao(i,sub){var r=AR[i];if(!r)return"";var en=isEn(),l=String(sub||String(r.shughuliMahususi||"").replace(/\s*\(.*\)\s*$/,"")||r.shughuliKuu||adInh(i,"umahiriMahususi")||"").replace(/[\s(,;:\-]+$/,"").replace(/\.$/,""),l=adVo(l);var lc=l.charAt(0).toLowerCase()+l.slice(1);
