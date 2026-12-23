@@ -2672,7 +2672,7 @@ function CS(){return COLS().length+1}
 function wkSp(v){var m=String(v).match(/\((\d+)(?:\/(\d+))?-(\d+)\/(\d+)\/(\d{4})\)\s*$/);if(!m)return null;
  var d1=+m[1],em=+m[4],m1=m[2]?+m[2]:em,y=+m[5],a=new Date(m1>em?y-1:y,m1-1,d1),z=new Date(y,em-1,+m[3]);z.setDate(z.getDate()-4);return[a,z]}
 function wkMo(v){var sp=wkSp(v);if(!sp)return String(v).replace(/\s*\(.*\)\s*$/,"");var a=sp[0],z=sp[1];
- function W(d){var w=Math.floor((d.getDate()-1)/7)+1;if(d.getMonth()===0&&new Date(d.getFullYear(),0,1).getDay()!==1)w++;return w}
+ function W(d){var w=Math.floor((d.getDate()-1)/7)+1;return w}
  var wa=W(a),wz=W(z);if(a.getMonth()!==z.getMonth()||a.getFullYear()!==z.getFullYear())return wa+" & "+wz;
  return wa===wz?String(wa):wa+"-"+wz}
 function colVal(r,k){var v=(k==="shughuliMahususi"&&isVII())?(r.shughuliMahususi||r.shughuliKuu||""):r[k];if(k==="wiki"&&typeof v==="string")v=wkMo(v);if(k==="mwezi"&&typeof r.wiki==="string"){var sp=wkSp(r.wiki);if(sp&&(sp[0].getMonth()!==sp[1].getMonth()))v=(isEn()?MEN:MIEZI)[sp[0].getMonth()]+" – "+(isEn()?MEN:MIEZI)[sp[1].getMonth()]}return(k==="umahiriMkuu"&&typeof v==="string")?v.toUpperCase():v}
