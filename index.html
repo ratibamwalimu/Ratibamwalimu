@@ -2675,7 +2675,8 @@ function wkMo(v){var sp=wkSp(v);if(!sp)return String(v).replace(/\s*\(.*\)\s*$/,
  var wa=W(a),wz=W(z);if(a.getMonth()!==z.getMonth()||a.getFullYear()!==z.getFullYear())return wa+(z-a>7*864e5?"\n\u2193\n":"\n&\n")+wz;
  return wa===wz?String(wa):wa+"\n\u2193\n"+wz}
 function colVal(r,k){var v=(k==="shughuliMahususi"&&isVII())?(r.shughuliMahususi||r.shughuliKuu||""):r[k];if(k==="wiki"&&typeof v==="string")v=wkMo(v);if(k==="mwezi"&&typeof r.wiki==="string"){var sp=wkSp(r.wiki);if(sp&&(sp[0].getMonth()!==sp[1].getMonth()))v=(isEn()?MEN:MIEZI)[sp[0].getMonth()]+" – "+(isEn()?MEN:MIEZI)[sp[1].getMonth()]}return(k==="umahiriMkuu"&&typeof v==="string")?v.toUpperCase():v}
-function colLbl(f,j){return String(isVII()?(isEn()?f[2]:f[1]):L(FIELDS.indexOf(f))).toUpperCase()}
+function azEn(){return (isEn()||UI())&&S.info.somo!=="Kiswahili"}
+function colLbl(f,j){return String(isVII()?(azEn()?f[2]:f[1]):((azEn()?LABSX.en:LABSX.sw)[FIELDS.indexOf(f)]||"")).toUpperCase()}
 function isSmallK(k){return k==="mwezi"||k==="wiki"||k==="vipindi"}
 var SAMPLE={info:{shule:"",mwalimu:"",darasa:"",somo:"",mwaka:""},um:[],rows:[]};
 var S;
@@ -3055,7 +3056,8 @@ function renderRows(){
   var c=COLS().map(function(f,j){var p=PL[i][f[0]];if(p===0)return "";var k=f[0],sm=isSmallK(k),cl=(sm?"n":"")+(k==="wiki"?" wk":"")+(k==="umahiriMkuu"?" um":"")+(k==="rejea"?" rj":"")+(k==="zanaUjifunzaji"?" zl":"")+(k==="maoni"?" mn":"")+(k==="mwezi"?(/\u2013/.test(String(colVal(r,k)))?" mh":" mv"):""),rs=(p&&p.n>1)?" rowspan='"+p.n+"'":"",v=(p&&p.v!==undefined)?p.v:colVal(r,k);return "<td"+(cl?" class='"+cl.trim()+"'":"")+rs+">"+esc(v)+"</td>"}).join("");
   var sep="";if(r.term!==undefined&&r.term!==lt){lt=r.term;sep=termRow(lt)}
   if(r.kind==="b"||r.ban)return sep+"<tr class='"+(r.kind==="b"?"brk":"exm")+" ban'><td colspan='"+CS()+"' style='text-align:center;font-weight:700'>"+esc(r.shughuliKuu)+" <span class='noprint'><button class='warn' data-e='"+i+"'>"+(isEn()?"Edit":"Hariri")+"</button> <button class='dng' data-d='"+i+"'>"+(isEn()?"Delete":"Futa")+"</button></span></td></tr>";
-  return sep+"<tr"+(r.kind==="b"?" class='brk'":r.kind==="x"?" class='exm'":"")+">"+c+"<td class='act noprint'><button class='warn' data-e='"+i+"'>"+(isEn()?"Edit":"Hariri")+"</button> <button class='dng' data-d='"+i+"'>"+(isEn()?"Delete":"Futa")+"</button></td></tr>";
+  var kn=S.rows[i+1]&&PL[i+1].mwezi===0;
+  return sep+"<tr class='"+(r.kind==="b"?"brk":r.kind==="x"?"exm":"")+(kn?" kn":"")+"'>"+c+"<td class='act noprint'><button class='warn' data-e='"+i+"'>"+(isEn()?"Edit":"Hariri")+"</button> <button class='dng' data-d='"+i+"'>"+(isEn()?"Delete":"Futa")+"</button></td></tr>";
  }).join("");
 }
 $("rows").addEventListener("click",function(e){
@@ -3364,15 +3366,16 @@ function cxAlloc(w,C){
  f.sort(function(a,b){return a.k-b.k});return f.map(function(x){return x.b})
 }
 function wlSp(d1,d2){var e=new Date(d2.getTime());e.setDate(e.getDate()+4);return d1.getDate()+((e.getMonth()===d1.getMonth()&&e.getFullYear()===d1.getFullYear())?"":"/"+(d1.getMonth()+1))+"-"+e.getDate()+"/"+(e.getMonth()+1)+"/"+e.getFullYear()}
-/* Marudio ya mitihani ya Taifa: Darasa la IV (SFNA) kuanzia Jumatatu ya kwanza ya Novemba (mada huisha Oktoba); Darasa la VI (pamoja na Darasa la VII) kuanzia wiki ya mwisho ya Agosti. Muhula wa II, hakuna mada mpya. */
+/* Marudio ya mitihani ya Taifa: Darasa la IV (SFNA) kuanzia Jumatatu ya kwanza ya Oktoba (mada huisha Septemba); Darasa la VI (pamoja na Darasa la VII) kuanzia wiki ya mwisho ya Agosti. Muhula wa II, hakuna mada mpya. */
 function mwishoM(){var m=parseInt(S&&S.info&&S.info.mwishoMada,10);return(m===5||m===7||m===8)&&terms().length===2?m:8}
-function sfnaCut(y,cl){var d;if(cl==="La Sita"||cl==="La Saba"){d=new Date(y,mwishoM()-1,29);while(d.getDay()!==1)d.setDate(d.getDate()+1);return d}d=new Date(y,10,1);while(d.getDay()!==1)d.setDate(d.getDate()+1);return d}
+function sfnaCut(y,cl){var d;if(cl==="La Nne"){d=new Date(y,9,1);while(d.getDay()!==1)d.setDate(d.getDate()+1);return d}if(cl==="La Sita"||cl==="La Saba"){d=new Date(y,mwishoM()-1,29);while(d.getDay()!==1)d.setDate(d.getDate()+1);return d}d=new Date(y,10,1);while(d.getDay()!==1)d.setDate(d.getDate()+1);return d}
 function isRevW(c,cl){return (cl==="La Nne"||cl==="La Sita"||cl==="La Saba")&&c.t2===1&&c.tp==="t"&&c.d.getTime()>=sfnaCut(c.d.getFullYear(),cl).getTime()}
 function revRow(c,wiki,mz,vp,rej,tl,cl){var vi=cl==="La Sita";return {term:c.t2,umahiriMkuu:q("MARUDIO","REVISION"),umahiriMahususi:q("MARUDIO","REVISION"),shughuliKuu:vi?q("Marudio na maandalizi ya mtihani wa Darasa la VI pamoja na Darasa la VII","Revision and preparation for the Standard VI exam together with Standard VII"):q("Marudio ya mada kujiandaa na SFNA","Revision of topics in preparation for SFNA"),shughuliMahususi:q("Marudio ya mada zote zilizofundishwa na mazoezi ya mitihani iliyopita","Revision of all topics taught and practice with past papers"),mwezi:mz,wiki:wiki,vipindi:String(vp),mbinu:q("Maswali na majibu, mazoezi ya mitihani iliyopita, kazi za vikundi","Question and answer, past-paper practice, group work"),zanaUjifunzaji:q("Mitihani iliyopita, chati, vitabu vya kiada","Past papers, charts, textbooks"),zanaUpimaji:tl,rejea:rej,maoni:""}}
 function sfnaLb(c,cl){return cl==="La Nne"&&/MITIHANI YA KUFUNGA MWAKA|ANNUAL EXAMINATIONS|Mitihani ya kufunga muhula wa pili|End of Term II exams/i.test(c.lb||"")?q("MTIHANI WA TAIFA WA DARASA LA IV (SFNA)","STANDARD IV NATIONAL ASSESSMENT (SFNA)"):c.lb}
 function noEndYr(c,cl){return (cl==="La Sita"||cl==="La Saba")&&c.tp==="b"&&/MWISHO WA MWAKA|END OF YEAR/i.test(c.lb||"")}
-function vi6(c,rows,cl){if(!rows._rd){rows._rd=1;[q("MARUDIO","REVISION"),cl==="La Saba"?q("MITIHANI YA KUMALIZA DARASA LA SABA","END OF STANDARD VII EXAMINATIONS"):q("MITIHANI YA KUMALIZA DARASA LA SITA","END OF STANDARD VI EXAMINATIONS")].forEach(function(t){rows.push({kind:"b",term:1,umahiriMkuu:"",umahiriMahususi:"",shughuliKuu:t,shughuliMahususi:"",mwezi:"",wiki:"",vipindi:"",mbinu:"",zanaUjifunzaji:"",zanaUpimaji:"",rejea:"",maoni:""})})}}
-function isEnd6(c,cl){return (cl==="La Sita"||cl==="La Saba")&&c.t2!==0&&c.d.getTime()>=sfnaCut(c.d.getFullYear(),cl).getTime()}
+function kufunga(y){var last=null;buildCal(y).forEach(function(c){if(c.t2===1&&c.tp!=="b")last=c.d});if(!last)return"";var f=addD(last,4);return("0"+f.getDate()).slice(-2)+"/"+("0"+(f.getMonth()+1)).slice(-2)+"/"+f.getFullYear()}
+function vi6(c,rows,cl){if(!rows._rd){rows._rd=1;(cl==="La Nne"?[q("MARUDIO","REVISION"),q("MTIHANI WA TAIFA WA DARASA LA IV (SFNA)","STANDARD IV NATIONAL ASSESSMENT (SFNA)"),q("TAREHE YA KUFUNGA SHULE: ","SCHOOL CLOSING DATE: ")+kufunga(c.d.getFullYear())]:[q("MARUDIO","REVISION"),cl==="La Saba"?q("MITIHANI YA KUMALIZA DARASA LA SABA","END OF STANDARD VII EXAMINATIONS"):q("MITIHANI YA KUMALIZA DARASA LA SITA","END OF STANDARD VI EXAMINATIONS")]).forEach(function(t){rows.push({kind:"b",term:1,umahiriMkuu:"",umahiriMahususi:"",shughuliKuu:t,shughuliMahususi:"",mwezi:"",wiki:"",vipindi:"",mbinu:"",zanaUjifunzaji:"",zanaUpimaji:"",rejea:"",maoni:""})})}}
+function isEnd6(c,cl){return (cl==="La Nne"||cl==="La Sita"||cl==="La Saba")&&c.t2!==0&&c.d.getTime()>=sfnaCut(c.d.getFullYear(),cl).getTime()}
 function fixEnd7(rows,somo){var re=/PSLE|MAANDALIZI|MARUDIO|REVISION|MITIHANI YA KUMALIZA|KUMALIZA ELIMU|EXAMINATION/i;
  while(rows.length){var r=rows[rows.length-1];if(r.term===1&&(r.kind==="b"||r.kind==="x")&&re.test(r.shughuliKuu||""))rows.pop();else break}
  if(!rows.some(function(r){return r.term===1}))return rows;
@@ -3988,7 +3991,7 @@ function azXlsx(){
  },function(){note(UI()?"Excel could not be created. Check your internet connection and try again.":"Imeshindikana kutengeneza Excel. Hakikisha una intaneti kisha jaribu tena.")})}
 function azXlsxBuild(){
  var i=S.info,en=(isEn()||UI())&&i.somo!=="Kiswahili",cols=COLS(),N=cols.length,R=S.rows,PL=azPlan(R);
- var FN="Arial",FS=12,LH=15.6;
+ var FN="Calibri",FS=11,LH=14.6,HF="Times New Roman";
  var ctx=function(x){return UI()&&window.rwTr&&S.info.somo!=="Kiswahili"?window.rwTr(x):x};
  /* Lugha ikiwa English: vichwa vya safu na maudhui yote ya jedwali yatafsiriwe kama yanavyoonekana kwenye skrini */
  var uiEn=UI()&&S.info.somo!=="Kiswahili"&&!isEn();
@@ -4025,13 +4028,13 @@ function azXlsxBuild(){
  var ws=wb.addWorksheet(en?"Scheme of work":"Azimio",{views:[{showGridLines:false}]});
  W.forEach(function(w,q){ws.getColumn(q+1).width=w});
  var thin={style:"thin",color:{argb:"FF000000"}},BR={top:thin,left:thin,bottom:thin,right:thin};
- function fill(c){return{type:"pattern",pattern:"solid",fgColor:{argb:"FF"+c}}}
+ function fill(c){return{type:"pattern",pattern:"none"}}
  var row=1;
  function put(r,c1,c2,v,o){
   o=o||{};
   if(c2>c1)ws.mergeCells(r,c1,r,c2);
   var ce=ws.getCell(r,c1);ce.value=v;
-  ce.font={name:FN,size:o.sz||FS,bold:!!o.b,italic:!!o.i};
+  ce.font={name:o.f||FN,size:o.sz||FS,bold:!!o.b,italic:!!o.i};
   ce.alignment={horizontal:o.h||"left",vertical:o.v||"top",wrapText:true,textRotation:o.rot||0};
   if(o.fill)ce.fill=fill(o.fill);
   if(o.bd)for(var q=c1;q<=c2;q++)ws.getCell(r,q).border=BR;
@@ -4039,33 +4042,34 @@ function azXlsxBuild(){
   return ce}
  /* ===== UKURASA 1: JALADA ===== */
  var title=LB.t+X(i.somo||"").toUpperCase();
- put(row,1,N,title,{sz:22,b:1,h:"center",v:"middle"});ws.getRow(row).height=48;row++;
+ var KS=Math.max(1,TW*5.25/805);put(row,1,N,title,{sz:Math.round(36*KS),b:1,h:"center",v:"middle"});ws.getRow(row).height=Math.min(409,Math.round(70*KS));row++;
  put(row,1,N,"",{});ws.getRow(row).height=14;row++;
- var lc=1;while(lc<N&&span(0,lc-1)<28)lc++;
- var vc=Math.min(N,lc+Math.max(1,Math.round((N-lc)*.7)));
+ var lc=1;while(lc<N-1&&span(0,lc-1)<TW*.3)lc++;
+ var vc=N;
  [[LB.s,i.shule],[LB.m,i.mwalimu],[LB.c,CL(i.darasa)],[LB.o,X(i.somo)],[LB.y,i.mwaka],[LB.h,tl(en)]].forEach(function(p){
   var pv=String(p[1]||"________").toUpperCase();
-  put(row,1,lc,String(p[0]).toUpperCase(),{b:1,sz:16,v:"middle",bb:1});
-  put(row,lc+1,vc,pv,{b:1,sz:16,v:"middle",bb:1,bl:1});
-  ws.getRow(row).height=Math.max(40,Math.round(need(pv,span(lc,vc-1)/1.4)*1.35)+8);row++});
+  put(row,1,lc,String(p[0]).toUpperCase(),{b:1,sz:Math.round(24*KS),v:"middle",bb:1});
+  put(row,lc+1,vc,pv,{b:1,sz:Math.round(24*KS),v:"middle",bb:1,bl:1});
+  ws.getRow(row).height=Math.min(409,Math.round(66*KS));row++});
  ws.getRow(row-1).addPageBreak();
  /* ===== UKURASA 2: UMAHIRI MKUU NA MAHUSUSI ===== */
  var d=[];try{d=azCompData()}catch(e){d=[]}
  if(d.length){
-  put(row,1,N,LB.u,{sz:16,b:1,h:"center",v:"middle"});ws.getRow(row).height=34;row++;
+  put(row,1,N,LB.u,{sz:28,b:1,h:"center",v:"middle"});ws.getRow(row).height=48;row++;
   var a=1;while(a<N-1&&span(0,a-1)<TW*.42)a++;
+  var Z=(function(n){return n<=5?24:n<=9?20:16})(d.reduce(function(a,g){return a+g.items.length},0));
   var H=en?["MAIN COMPETENCE","SPECIFIC COMPETENCE"]:["UMAHIRI MKUU","UMAHIRI MAHUSUSI"];
-  put(row,1,a,H[0],{b:1,h:"center",v:"middle",fill:"DDDDDD",bd:1});
-  put(row,a+1,N,H[1],{b:1,h:"center",v:"middle",fill:"DDDDDD",bd:1});ws.getRow(row).height=26;row++;
+  put(row,1,a,H[0],{sz:Z,b:1,h:"center",v:"middle",fill:"DDDDDD",bd:1});
+  put(row,a+1,N,H[1],{sz:Z,b:1,h:"center",v:"middle",fill:"DDDDDD",bd:1});ws.getRow(row).height=Z*2.3;row++;
   d.forEach(function(g){
    var lt=(g.n+". "+ctx(g.mk)+".").toUpperCase(),rt=g.items.map(function(it){return it.c+" "+ctx(it.m)+"."}).join("\n");
-   put(row,1,a,lt,{bd:1,b:1});put(row,a+1,N,rt,{bd:1});
-   ws.getRow(row).height=Math.max(need(lt,span(0,a-1)),need(rt,span(a,N-1)))+6;row++});
+   put(row,1,a,lt,{sz:Z,bd:1,b:1});put(row,a+1,N,rt,{sz:Z,bd:1});
+   ws.getRow(row).height=Math.min(409,Math.ceil(Math.max(need(lt,span(0,a-1)*11/Z),need(rt,span(a,N-1)*11/Z))*Z/11)+Z);row++});
   ws.getRow(row-1).addPageBreak()}
  /* ===== JEDWALI KUU (linaendelea kurasa zinazofuata) ===== */
  var hr=row;
- cols.forEach(function(f,j){put(row,j+1,j+1,lbl(f,j),{b:1,h:"center",v:"middle",fill:"DDDDDD",bd:1})});
- var hh=0;cols.forEach(function(f,j){hh=Math.max(hh,need(lbl(f,j),W[j])+4)});ws.getRow(row).height=Math.max(30,hh);row++;
+ cols.forEach(function(f,j){put(row,j+1,j+1,lbl(f,j),{f:HF,sz:isSmallK(f[0])||f[0]==="shughuliMahususi"?11:12,b:1,h:"center",v:"middle",fill:"DDDDDD",bd:1,rot:f[0]==="maoni"||isSmallK(f[0])?90:0})});
+ var hh=80;cols.forEach(function(f,j){hh=Math.max(hh,need(lbl(f,j),W[j])+10)});ws.getRow(row).height=Math.max(30,hh);row++;
  var t0=row,ht=[],cells=[];
  R.forEach(function(r,ri){
   var h=22,cs=[];
@@ -4078,20 +4082,27 @@ function azXlsxBuild(){
    var rot=0;
    if(k==="mwezi"&&v){v=Array.from(v.toUpperCase().replace(/\s+/g,"")).join("\n")}
    cs.push({j:j,k:k,n:n,v:v,rot:rot,sm:isSmallK(k)});
-   h=Math.max(h,need(v,W[j]))});
+   h=Math.max(h,k==="mwezi"?Math.ceil(need(v,W[j])/n):need(v,W[j]))});
   cells.push({ban:0,r:r,cs:cs});ht.push(h)});
  cells.forEach(function(c,ri){
   var r=c.r,bg=r.kind==="b"?"F3ECD2":r.kind==="x"?"E8EEEE":null,rr=t0+ri;
   ws.getRow(rr).height=Math.min(409,ht[ri]);
-  if(c.ban){put(rr,1,N,c.t,{b:1,i:r.kind==="b",h:"center",v:"middle",fill:bg||"F3ECD2",bd:1});return}
+  if(c.ban){put(rr,1,N,c.t,{sz:14,b:1,i:r.kind==="b",h:"center",v:"middle",fill:bg||"F3ECD2",bd:1});return}
   /* Hakuna merge ya wima: ukurasa unajaa kisha kundi linaendelea ukurasa unaofuata */
   c.cs.forEach(function(x){
    var col=x.j+1,ctr=x.sm||x.k==="rejea";
    for(var q=0;q<x.n;q++){
     var ce=ws.getCell(rr+q,col),bd={left:thin,right:thin};
-    if(q===0){put(rr,col,col,x.v,{h:ctr?"center":"left",v:"top",i:r.kind==="b",b:x.k==="mwezi"});bd.top=thin}
+    if(q===0){put(rr,col,col,x.v,{h:ctr?"center":"left",v:"top",i:r.kind==="b",sz:11,b:x.sm||x.k==="rejea"});bd.top=thin}
     if(q===x.n-1)bd.bottom=thin;
-    ce.border=bd;if(bg)ce.fill=fill(bg)}});});
+    ce.border=bd;if(bg)ce.fill=fill(bg)}
+   if(x.k==="mwezi"){if(x.n>1)ws.mergeCells(rr,col,rr+x.n-1,col);ws.getCell(rr,col).alignment={horizontal:"center",vertical:"middle",wrapText:true}}});});
+ /* Kundi la mwezi mmoja lisigawanyike kati ya kurasa */
+ (function(){var tot=0;W.forEach(function(w){tot+=(w*7+5)*.75});var sc=Math.min(1,819/tot),cap=(560/sc-Math.max(30,hh))*.93,used=0,end=-1;
+  ht.forEach(function(h,ri){var m=cells[ri].ban?null:PL[ri].mwezi;
+   if(ri>end){var n=m&&m.n>1?m.n:1,g=0;for(var q=ri;q<ri+n;q++)g+=Math.min(409,ht[q]);end=ri+n-1;
+    if(used>0&&used+g>cap&&g<=cap){ws.getRow(t0+ri-1).addPageBreak();used=0}}
+   used+=Math.min(409,h);if(used>cap)used=Math.min(409,h)})})();
  /* ===== MIPANGILIO YA UCHAPISHAJI ===== */
  ws.pageSetup={paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,
   margins:{left:.16,right:.16,top:.16,bottom:.32,header:.05,footer:.08},printTitlesRow:hr+":"+hr};
@@ -4101,7 +4112,19 @@ function azXlsxBuild(){
   xlShow(bl,(window.rwFn?window.rwFn("az"):"azimio-la-kazi")+".xlsx",UI())
  }).catch(function(e){try{console.error(e)}catch(_){}note(UI()?"Excel could not be created.":"Imeshindikana kutengeneza Excel.")})}
 /* ===== Dirisha la "Hifadhi kama" kwa Excel ===== */
+/* Ubao wa maelezo baada ya kupakua: bluu, kisha kijani */
+function azUbao(fn){
+ var e=UI(),d=document.getElementById("azUbao");
+ if(!d){d=document.createElement("dialog");d.id="azUbao";d.style.cssText="border:0;border-radius:20px;padding:22px;width:min(92vw,420px);text-align:center;color:#fff;transition:background .5s";document.body.appendChild(d)}
+ function draw(done){d.style.background=done?"#15803d":"#1d4ed8";
+  if(done){d.querySelector("h2").textContent=e?"✓ File sent to Downloads":"✓ Faili limetumwa Downloads";return}
+  d.innerHTML="<svg viewBox='0 0 100 170' width='96' height='163' aria-hidden='true' style='display:block;margin:8px auto;overflow:visible'><style>#azUbao .soda{transform:translateY(170px);animation:azJaa 1.5s ease-out forwards}#azUbao .pov{animation:azPov 1s linear infinite}@keyframes azJaa{to{transform:translateY(0)}}@keyframes azPov{from{transform:translateY(12px);opacity:1}to{transform:translateY(-55px);opacity:0}}</style><clipPath id='azCp'><path d='M38 8h24v26c0 12 16 18 16 40v78q0 10-10 10H32q-10 0-10-10V74c0-22 16-28 16-40z'/></clipPath><g clip-path='url(#azCp)'><g class='soda'><rect y='8' width='100' height='166' fill='#f97316'/><g fill='#fff'><circle cx='30' cy='9' r='7'/><circle cx='43' cy='7' r='8'/><circle cx='57' cy='9' r='7'/><circle cx='70' cy='8' r='8'/></g></g><g fill='#fff' opacity='.75'><circle class='pov' cx='38' cy='150' r='3'/><circle class='pov' style='animation-delay:.3s' cx='58' cy='140' r='2'/><circle class='pov' style='animation-delay:.6s' cx='50' cy='155' r='4'/></g></g><path d='M38 8h24v26c0 12 16 18 16 40v78q0 10-10 10H32q-10 0-10-10V74c0-22 16-28 16-40z' fill='none' stroke='#fff' stroke-width='3'/><rect x='35' y='6' width='30' height='4' rx='2' fill='#fff'/><style>#azUbao .mwaga{transform-origin:50px 10px;transform:scale(0);animation:azFura .5s 1.4s ease-out forwards}#azUbao .mt{fill:none;stroke:#f97316;stroke-width:5;stroke-linecap:round;stroke-dasharray:150;stroke-dashoffset:150;animation:azTir 1.2s 1.6s ease-in forwards}#azUbao .tone{opacity:0;animation:azTone .9s 2s ease-in infinite}@keyframes azFura{70%{transform:scale(1.3)}to{transform:scale(1)}}@keyframes azTir{to{stroke-dashoffset:0}}@keyframes azTone{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(90px)}}</style><path class='mt' d='M37 10C32 24 40 30 31 43S20 62 20 80v70'/><path class='mt' style='animation-delay:1.9s' d='M63 10c5 14-3 20 6 33s11 19 11 37v55'/><g class='mwaga' fill='#fff'><circle cx='36' cy='9' r='8'/><circle cx='50' cy='3' r='11'/><circle cx='64' cy='9' r='8'/><circle cx='44' cy='13' r='6'/><circle cx='57' cy='13' r='6'/></g><g fill='#f97316'><circle class='tone' cx='27' cy='14' r='3.5'/><circle class='tone' style='animation-delay:2.3s' cx='75' cy='18' r='3'/><circle class='tone' style='animation-delay:2.6s' cx='18' cy='50' r='2.5'/></g></svg><h2 style='margin:0 0 10px;color:#fff'>"+(e?"Downloading…":"Inapakua…")+"</h2><p style='word-break:break-all;color:#fff'></p><p style='color:#fff'>"+(e?"Tap <b>Open</b> on the Chrome message at the bottom after the download.":"Bonyeza <b>Open / Fungua</b> kwenye ujumbe wa Chrome unaotokea chini baada ya upakuaji.")+"</p><p style='color:#fff'>"+(e?"If you miss it, open Chrome <b>⋮ → Downloads</b>, tap the file and choose WPS, Excel or Word.":"Ukipotea, fungua Chrome <b>⋮ → Downloads</b>, kisha bonyeza faili na uchague WPS, Excel au Word.")+"</p><button type='button' style='width:100%;padding:13px;border:0;border-radius:12px;background:#fff;color:#111;font-weight:700'>"+(e?"Close":"Funga")+"</button>";
+  d.querySelector("p").textContent=fn;d.querySelector("button").onclick=function(){d.close()}}
+ draw(false);if(!d.open)d.showModal();setTimeout(function(){draw(true)},1800)}
 function xlShow(bl,fn,en){
+ /* Pakua moja kwa moja bila dirisha */
+ var l=document.createElement("a");l.href=URL.createObjectURL(bl);l.download=fn;document.body.appendChild(l);l.click();l.remove();
+ setTimeout(function(){URL.revokeObjectURL(l.href)},60000);azUbao(fn);return;
  var d=document.getElementById("xldlg");
  if(!d){d=document.createElement("dialog");d.id="xldlg";d.className="md sm";
   d.innerHTML='<div class="md-card"><div class="cf-body"><h2 id="xlT"></h2><p id="xlM"></p></div><div class="md-foot" style="flex-direction:column;align-items:stretch">'
@@ -4125,8 +4148,8 @@ function xlShow(bl,fn,en){
  d.showModal()}
 function exOpen(){
  var e=UI(),d=$("expdlg");
- $("exT").textContent=e?"Download Excel":"Pakua Excel";
- $("exM").textContent=e?"Get your scheme of work as an Excel file.":"Pata azimio lako kama faili la Excel.";
+ var jn=String((S.info&&S.info.mwalimu)||"").trim().replace(/^(mwl|mwalimu)\b\.?\s*/i,"");$("exT").textContent=(jn?"Mwl. "+jn+", ":"")+(e?(jn?"download scheme of work":"Download scheme of work"):(jn?"pakua azimio la kazi":"Pakua azimio la kazi"));var sm=String((S.info&&S.info.somo)||"").trim();if(sm)$("exT").textContent+=(e?": ":" la ")+(e&&window.rwTr&&sm!=="Kiswahili"?window.rwTr(sm):sm);
+ $("exM").textContent=e?"Choose an Excel or Word file.":"Chagua faili la Excel au Word.";
  $("exXls").innerHTML='<span class="exI"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M9.5 4v16M15 4v16"/></svg></span><span class="exT"><b>'+("Excel (.xlsx)")+'</b><small>'+(e?"Editable spreadsheet":"Jedwali unaloweza kuhariri")+'</small></span>';
  $("exNo").textContent=e?"Close":"Funga";
  d.showModal()}
@@ -4141,7 +4164,7 @@ $("csv").onclick=function(){
  var i=S.info,en=isEn()&&i.somo!=="Kiswahili",B="border:1px solid #000;padding:4px;vertical-align:top;font-family:Arial,sans-serif;font-size:10pt;mso-number-format:'\\@';";
  function cell(v){return esc(v).replace(/\n/g,"<br>")}
  var h="<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:x='urn:schemas-microsoft-com:office:excel'><head><meta charset='utf-8'><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Azimio</x:Name><x:WorksheetOptions><x:Print><x:ValidPrinterInfo/><x:FitWidth>1</x:FitWidth></x:Print><x:PageSetup><x:Layout x:Orientation='Landscape'/></x:PageSetup></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body><table style='border-collapse:collapse'>";
- h+="<tr><td colspan='"+(CS()-1)+"' style='text-align:center;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-size:18pt;font-weight:bold;border:0'>"+cell((en?"SCHEME OF WORK FOR ":"AZIMIO LA ")+(i.somo||"").toUpperCase())+"</td></tr>";
+ h+="<tr><td colspan='"+(CS()-1)+"' style='text-align:center;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-size:18pt;font-weight:bold;border:0'>"+cell((en?"SCHEME OF WORK FOR ":"AZIMIO LA ")+String((en?X(i.somo):i.somo)||"").toUpperCase())+"</td></tr>";
  h+="<tr><td colspan='"+(CS()-1)+"' style='text-align:center;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-size:11pt;font-weight:bold;border:0;border-bottom:3px solid #2563EB'>"+cell($("pMeta").textContent.toUpperCase())+"</td></tr><tr><td colspan='"+(CS()-1)+"' style='border:0'></td></tr>";
  h+="<tr>"+COLS().map(function(f,j){return "<th style='"+B+"background:#dddddd;font-weight:bold;text-align:left'>"+cell(colLbl(f,j))+"</th>"}).join("")+"</tr>";
  var lt=-2,XP=azPlan(S.rows);
@@ -4155,6 +4178,83 @@ $("csv").onclick=function(){
  document.body.appendChild(a);a.click();a.remove();
 };
 
+/* Pakua Azimio kama Word (.docx) */
+function azDocxBytes(){
+ var i=S.info,en=(isEn()||UI())&&i.somo!=="Kiswahili",K=COLS().map(function(f){return f[0]}),N=K.length,T="Times New Roman",C="Calibri";
+ function x(s){return String(s==null?"":s).replace(/[\x00-\x08\x0B-\x1F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+ function P(t,f,z,b,al){return String(t).split("\n").map(function(l){var r='<w:rFonts w:ascii="'+f+'" w:hAnsi="'+f+'" w:cs="'+f+'"/>'+(b?'<w:b/>':'')+'<w:sz w:val="'+z*2+'"/><w:szCs w:val="'+z*2+'"/>';return '<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="'+(al||"left")+'"/></w:pPr><w:r><w:rPr>'+r+'</w:rPr><w:t xml:space="preserve">'+x(l)+'</w:t></w:r></w:p>'}).join("")}
+ var wt=K.map(function(k){return isSmallK(k)?0:k==="maoni"?600:null}),used=0,free=0;
+ wt.forEach(function(w,j){if(w===0)wt[j]=w=640;if(w===null)free++;else used+=w});
+ var each=Math.floor((14400-used)/free);wt=wt.map(function(w){return w===null?each:w});
+ function TC(j,span,body,vm,vert,fill){var w=0;for(var a=j;a<j+span;a++)w+=wt[a];return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(span>1?'<w:gridSpan w:val="'+span+'"/>':'')+(vm?'<w:vMerge'+(vm>1?'':' w:val="restart"')+'/>':'')+(fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+fill+'"/>':'')+(vert?'<w:tcMar><w:bottom w:w="60" w:type="dxa"/></w:tcMar><w:textDirection w:val="btLr"/>':'')+'</w:tcPr>'+body+'</w:tc>'}
+ function txt(el){var d=el.cloneNode(true);[].forEach.call(d.querySelectorAll(".noprint,button"),function(n){n.remove()});return d.textContent===""?"":(function(){[].forEach.call(d.querySelectorAll("br"),function(n){n.replaceWith("\n")});[].forEach.call(d.querySelectorAll("div,p,li"),function(n){n.append("\n")});return d.textContent.replace(/\n+$/,"").trim()})()}
+ /* Jalada na muhtasari: sawa na la Excel */
+ var ce=(isEn()||UI())&&i.somo!=="Kiswahili",TR=function(v){return v&&UI()&&window.rwTr&&i.somo!=="Kiswahili"?window.rwTr(v):v};
+ function cell(w,body,bd,fill){return '<w:tc><w:tcPr><w:tcW w:w="'+Math.abs(w)+'" w:type="dxa"/>'+(bd?'<w:tcBorders>'+bd.map(function(s){return '<w:'+s[0]+' w:val="single" w:sz="4" w:color="'+s[1]+'"/>'}).join("")+'</w:tcBorders>':'')+'<w:vAlign w:val="'+(fill||w<0?"center":"top")+'"/></w:tcPr>'+body+'</w:tc>'}
+ function tbl(ws,rows){return '<w:tbl><w:tblPr><w:tblW w:w="'+(ws[0]+ws[1])+'" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="'+ws[0]+'"/><w:gridCol w:w="'+ws[1]+'"/></w:tblGrid>'+rows+'</w:tbl>'}
+ var doc=P((ce?"SCHEME OF WORK FOR ":"AZIMIO LA ")+String(X(i.somo)||"").toUpperCase(),C,36,1,"center")+P(" ",C,20,0);
+ var F=[[ce?"SCHOOL":"SHULE",i.shule],[ce?"TEACHER":"MWALIMU",i.mwalimu],[ce?"CLASS":"DARASA",CL(i.darasa)],[ce?"SUBJECT":"SOMO",X(i.somo)],[ce?"YEAR":"MWAKA",i.mwaka],[ce?"TERM":"MUHULA",tl(ce)]];
+ var G=[["bottom","555555"],["right","555555"]];
+ doc+=tbl([4400,10000],F.map(function(a){return '<w:tr><w:trPr><w:trHeight w:val="1350"/></w:trPr>'+cell(-4400,P(a[0],C,24,1),G)+cell(-10000,P(String(a[1]||"________").toUpperCase(),C,24,1),[["left","555555"]].concat(G))+'</w:tr>'}).join(""));
+ var d=[];try{d=azCompData()}catch(e){}
+ if(d.length){
+  var Z=(function(n){return n<=5?24:n<=9?20:16})(d.reduce(function(a,g){return a+g.items.length},0));
+  var B=["top","left","bottom","right"].map(function(s){return [s,"000000"]});
+  doc+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>'+P(ce?"SUMMARY OF COMPETENCES":"MUHTASARI WA UMAHIRI",C,28,1,"center")+P(" ",C,8,0);
+  doc+=tbl([6000,8400],'<w:tr><w:trPr><w:tblHeader/></w:trPr>'+cell(6000,P(ce?"MAIN COMPETENCE":"UMAHIRI MKUU",C,Z,1,"center"),B,1)+cell(8400,P(ce?"SPECIFIC COMPETENCE":"UMAHIRI MAHUSUSI",C,Z,1,"center"),B,1)+'</w:tr>'+d.map(function(g){return '<w:tr>'+cell(6000,P((g.n+". "+TR(g.mk)+".").toUpperCase(),C,Z,1),B)+cell(8400,P(g.items.map(function(it){return it.c+" "+TR(it.m)+"."}).join("\n"),C,Z,0),B)+'</w:tr>'}).join(""));
+ }
+ var NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+ var PG='<w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/>',MG=function(t){return '<w:pgMar w:top="'+t+'" w:right="720" w:bottom="900" w:left="720" w:header="360" w:footer="360" w:gutter="0"/>'};
+ doc+='<w:p><w:pPr><w:sectPr><w:footerReference w:type="default" r:id="rF"/>'+PG+MG(720)+'</w:sectPr></w:pPr></w:p>';
+ var TB='<w:tbl><w:tblPr><w:tblW w:w="14400" w:type="dxa"/><w:tblBorders>'+["top","left","bottom","right","insideH","insideV"].map(function(s){return '<w:'+s+' w:val="single" w:sz="4" w:color="000000"/>'}).join("")+'</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+wt.map(function(w){return '<w:gridCol w:w="'+w+'"/>'}).join("")+'</w:tblGrid>';
+ var hrow='<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="1100"/><w:tblHeader/></w:trPr>'+COLS().map(function(f,j){var k=f[0],s=isSmallK(k);var lb=colLbl(f,j);if(k==="vipindi")lb=String(lb).replace(/ (?=(vipindi|periods)$)/i,"\n");var up=s||k==="maoni";return TC(j,1,P(lb,T,s?10:k==="shughuliMahususi"?11:12,1,up?"center":"left"),0,up)}).join("")+'</w:tr>';
+ doc+=TB+hrow;
+ var carry={};
+ [].forEach.call($("rows").rows,function(tr){
+  var cells=[].filter.call(tr.cells,function(c){return !c.classList.contains("noprint")}),j=0,n=0,out="",whole=/\b(term|ban|brk|exm)\b/.test(tr.className),keep=false;
+  while(j<N){
+   if(carry[j]){var c=carry[j];out+=TC(j,c.span,"<w:p/>",2,c.vert);if(c.mw&&c.left>1)keep=true;if(!--c.left)delete carry[j];j+=c.span;continue}
+   var td=cells[n++];if(!td){out+=TC(j,1,"<w:p/>");j++;continue}
+   var span=Math.min(td.colSpan,N-j),k=K[j],small=span===1&&isSmallK(k),vert=small&&k==="mwezi",v=txt(td);
+   if(vert)v=v.replace(/\s*\n\s*/g,"");
+   var body=whole&&span>1?P(v,C,14,1,"center"):P(v,C,11,small||k==="rejea",small?"center":"left");
+   if(vert&&td.rowSpan>1)keep=true;
+   if(td.rowSpan>1)carry[j]={left:td.rowSpan-1,span:span,vert:vert,mw:vert};
+   var cel=TC(j,span,body,td.rowSpan>1?1:0,vert);if(vert)cel=cel.replace("</w:tcPr>",'<w:vAlign w:val="center"/></w:tcPr>');out+=cel;j+=span}
+  if(keep)out=out.replace(/<w:p\/>/g,'<w:p><w:pPr><w:keepNext/></w:pPr></w:p>').replace(/<w:pPr>(?!<w:keepNext)/g,'<w:pPr><w:keepNext/>');
+  doc+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+out+'</w:tr>'});
+ doc+='</w:tbl><w:sectPr><w:headerReference w:type="default" r:id="rH"/><w:footerReference w:type="default" r:id="rF"/>'+PG+MG(900)+'</w:sectPr>';
+ var title=(en?"SCHEME OF WORK – ":"AZIMIO LA KAZI – ")+[en?X(i.somo):i.somo,en?CL(i.darasa):i.darasa,i.mwaka].filter(Boolean).join(" – ").toUpperCase();
+ var head=P(title,T,12,1,"center");
+ function fld(n){return '<w:fldSimple w:instr=" '+n+' "><w:r><w:t>1</w:t></w:r></w:fldSimple>'}
+ function tx(t){return '<w:r><w:t xml:space="preserve">'+t+'</w:t></w:r>'}
+ var foot='<w:p><w:pPr><w:jc w:val="center"/></w:pPr>'+tx(en?"Page ":"Ukurasa ")+fld("PAGE")+tx(en?" of ":" kati ya ")+fld("NUMPAGES")+'</w:p>';
+ var H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ return azZip([["[Content_Types].xml",H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'],
+  ["_rels/.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+  ["word/document.xml",H+'<w:document '+NS+'><w:body>'+doc+'</w:body></w:document>'],
+  ["word/header1.xml",H+'<w:hdr '+NS+'>'+head+'</w:hdr>'],["word/footer1.xml",H+'<w:ftr '+NS+'>'+foot+'</w:ftr>'],
+  ["word/_rels/document.xml.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rH" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rF" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>']]);
+}
+function azZip(files){
+ var te=new TextEncoder(),parts=[],cen=[],off=0,clen=0;
+ function crc(b){var c=~0;for(var i=0;i<b.length;i++){c^=b[i];for(var k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1))}return ~c>>>0}
+ function le(a){var o=[];a.forEach(function(p){for(var i=0;i<p[1];i++)o.push((p[0]>>>8*i)&255)});return new Uint8Array(o)}
+ files.forEach(function(f){var n=te.encode(f[0]),d=te.encode(f[1]),m=[[20,2],[0,2],[0,2],[0,2],[33,2],[crc(d),4],[d.length,4],[d.length,4],[n.length,2],[0,2]];
+  var l=le([[0x04034b50,4]].concat(m)),c=le([[0x02014b50,4],[20,2]].concat(m,[[0,2],[0,2],[0,2],[0,4],[off,4]]));
+  parts.push(l,n,d);cen.push(c,n);off+=l.length+n.length+d.length;clen+=c.length+n.length});
+ var end=le([[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[clen,4],[off,4],[0,2]]);
+ return new Blob(parts.concat(cen,[end]),{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+(function(){var x=$("exXls");if(!x)return;var b=x.cloneNode(false);b.id="exDoc";x.after(b);
+ var q=x.cloneNode(false);q.id="exPdf";b.after(q);q.after(x);
+ $("print").addEventListener("click",function(){var e=UI();q.innerHTML='<span class="exI"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg></span><span class="exT"><b>PDF</b><small>'+(e?"Save or print":"Hifadhi au chapisha")+'</small></span>';$("exM").textContent=e?"Choose Word, PDF or Excel.":"Chagua Word, PDF au Excel."});
+ q.onclick=function(){$("expdlg").close();var fired=false,h=function(){fired=true};window.addEventListener("beforeprint",h);
+  setTimeout(function(){try{window.print()}catch(e){}setTimeout(function(){window.removeEventListener("beforeprint",h);if(!fired&&window.rwPdfFb)window.rwPdfFb()},1500)},80)};
+ $("print").addEventListener("click",function(){var e=UI();b.innerHTML='<span class="exI"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="exT"><b>Word (.docx)</b><small>'+(e?"Editable document":"Hati unayoweza kuhariri")+'</small></span>'});
+ b.onclick=function(){$("expdlg").close();if(!S.rows.length){note(UI()?"Fill the scheme first.":"Jaza azimio kwanza.");return}
+  var a=document.createElement("a");a.href=URL.createObjectURL(azDocxBytes());a.download=(window.rwFn?window.rwFn("az"):"azimio-la-kazi")+".docx";document.body.appendChild(a);a.click();a.remove();azUbao(a.download)};
+})();
 renderInfo();lastUmKey=umKey();umAuto();renderUm();renderRows();
 
 var TT={nyumbani:["Zana za Mwalimu","Zana za mwalimu: azimio, andalio, ratiba na walimu."],azimio:[$("hTitle").textContent,document.querySelector("header p").innerHTML],andalio:["Andalio la Somo","Andaa kipindi kimoja kwa hatua, kisha chapisha au hifadhi kama PDF."],ratiba:["Kuandaa Ratiba","Sajili walimu na masomo yao, kisha tengeneza ratiba kuu ya vipindi vya wiki na uchapishe au uhifadhi kama PDF."],walimu:["Walimu","Sajili walimu na masomo yao; ona idadi ya vipindi vya kila mwalimu kwa wiki."],mipangilio:["Zaidi","Mandhari, lugha na data ya kifaa hiki."],nukuu:["Mfumo wa Matokeo","Seating Plan(ukaaji)"]};
@@ -5429,7 +5529,7 @@ function rAutoT(){var set=0,un=0,cl=0,load={},d,p,k;
   CLS.forEach(function(c){var v=(R.M[c]||{})[k];if(!v||!v.s||v.t)return;
    var busy={};CLS.forEach(function(o){var u=(R.M[o]||{})[k];if(u&&u.t)busy[u.t]=1});
    var all=R.W.filter(function(w){return wTeaches(w,c,v.s)}),cand=all.filter(function(w){return!busy[w.n]}).sort(function(a,b){return load[a.n]-load[b.n]});
-   if(cand.length){v.t=cand[0].n;load[v.t]++;set++}else if(all.length){var bb=all.slice().sort(function(a,b){return load[a.n]-load[b.n]})[0];v.t=bb.n;load[bb.n]++;set++;cl++}})}
+   if(cand.length){v.t=cand[0].n;load[v.t]++;set++}else if(all.length){var bb=all.slice().sort(function(a,b){return load[a.n]-load[b.n]})[0];v.t=bb.n;load[bb.n]++;set++;if(v.s!=="Michezo")cl++}})}
  return{set:set,un:un,cl:cl}}
 function rFillNote(r){return kpN(r.set,"pw")+" mwalimu"+(r.un?"; "+(r.un===1?"kipindi kimoja kimeachwa":"vipindi "+(r.un===2?"viwili":r.un)+" vimeachwa")+" kwa sababu mwalimu ana kipindi kingine wakati huo":"")+"."}
 function rRng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
@@ -5553,7 +5653,7 @@ function rCheck(){
   Object.keys(m).forEach(function(k){var v=m[k],q=k.split("_"),d=+q[0],p=+q[1];if(!v||!(v.s||v.t))return;
    if(p>rLast(c,d)&&!v.x)E.push({l:"e",m:rom(c)+": kuna somo kwenye "+sl(k)+", ambacho si kipindi cha masomo."});
    if(v.s){sc[v.s]=(sc[v.s]||0)+1;}
-   if(v.t){(byK[k]=byK[k]||{});(byK[k][v.t]=byK[k][v.t]||[]).push(c);cnt[v.t]=(cnt[v.t]||0)+1;
+   if(v.t){(byK[k]=byK[k]||{});(byK[k][v.t]=byK[k][v.t]||[]);if(!(v.s==="Michezo"&&byK[k][v.t].some(function(d){return R.M[d][k].s==="Michezo"})))cnt[v.t]=(cnt[v.t]||0)+1;byK[k][v.t].push(c);
     var w=R.W.filter(function(x){return x.n===v.t})[0];
     if(w&&v.s&&!v.x&&!wTeaches(w,c,v.s)&&WEX.indexOf(v.s)<0)E.push({l:"w",m:v.t+" hajasajiliwa kufundisha "+v.s+" ("+rom(c)+")."})}
    else if(v.s&&WEX.indexOf(v.s)<0&&R.W.some(function(w){return wTeaches(w,c,v.s)})){nomt++;nomL.push(v.s+" — "+rom(c)+", "+sl(k))}});
@@ -5564,7 +5664,7 @@ function rCheck(){
  if(R.dini&&R.dini.on&&R.dini.m==="each"){var pc2=R.dini.pc||{};CLS.forEach(function(c){var e=pc2[c];if(!e||!(e.d>=0))return;var m=R.M[c]||{},k=e.d+"_"+e.p;if(!(m[k]&&m[k].s==="Elimu ya Dini"))E.push({l:"w",m:"Elimu ya Dini ya Darasa "+dnLbl(c)+" haikuwekwa "+DNDN[e.d]+" kipindi "+e.p+" (kipindi hicho hakipo siku hiyo). Badilisha chaguo."})})}
  else if(R.dini&&R.dini.on){var dk={};CLS.forEach(function(c){var m=R.M[c]||{};Object.keys(m).forEach(function(k){if(m[k]&&m[k].s==="Elimu ya Dini")dk[k]=1})});
  var dks=Object.keys(dk);if(dks.length>1)E.push({l:"w",m:"Elimu ya Dini haiko kipindi kimoja kwa madarasa yote ("+dks.map(sl).join(", ")+"). Bonyeza Tengeneza ratiba."})}
- Object.keys(byK).forEach(function(k){Object.keys(byK[k]).forEach(function(t){var cs=byK[k][t];if(cs.length>1)E.push({l:"w",m:t+" yupo kwenye madarasa "+({2:"mawili",3:"matatu",4:"manne",5:"matano",6:"sita",7:"saba"}[cs.length]||cs.length)+" kwa wakati mmoja ("+(cs.length>1?cs.slice(0,-1).map(rom).join(", ")+" na "+rom(cs[cs.length-1]):cs.map(rom).join(""))+"), "+sl(k)+"."})})});
+ Object.keys(byK).forEach(function(k){Object.keys(byK[k]).forEach(function(t){var cs=byK[k][t];if(cs.length>1&&!cs.every(function(c){return R.M[c][k].s==="Michezo"}))E.push({l:"w",m:t+" yupo kwenye madarasa "+({2:"mawili",3:"matatu",4:"manne",5:"matano",6:"sita",7:"saba"}[cs.length]||cs.length)+" kwa wakati mmoja ("+(cs.length>1?cs.slice(0,-1).map(rom).join(", ")+" na "+rom(cs[cs.length-1]):cs.map(rom).join(""))+"), "+sl(k)+"."})})});
  var tot=rCapAll();
  R.W.forEach(function(w){var L=wPlan(w.sc).tot;if(L>tot)E.push({l:"e",m:wFull(w.n)+" amepangiwa vipindi "+L+" kwa wiki, lakini kuna vipindi "+tot+" tu. Mpunguzie vipindi "+(L-tot)+" (mpe mwalimu mwingine somo au darasa moja kwenye Hatua ya 2) ili vipindi vyote vya mtaala vipate mwalimu."})});
  Object.keys(cnt).forEach(function(t){if(cnt[t]>tot)E.push({l:"e",m:t+" ana vipindi "+cnt[t]+" kwa wiki, zaidi ya vipindi "+tot+" vilivyopo."})});
@@ -6014,25 +6114,11 @@ $("wipe").onclick=function(){ask({title:"Futa data yote?",msg:"Azimio, andalio n
   try{go("nyumbani")}catch(e){}
   window.scrollTo(0,0);
  })};
-/* Jaza azimio: duara linazunguka hadi 100% */
+/* Jaza azimio papo hapo (bila duara la kusubiri) */
 var gOrig=$("gen").onclick;window.GENFN=gOrig;
 $("gen").onclick=function(){
- var b=this,was=genOk;if(b.disabled)return;
  if(!S.info.muhula){note("Kuna chaguzi 3: Muhula wa I, Muhula wa II, au Muhula wa I na II. Chagua moja kwanza.");return}
- if(S.rows.length&&!was){try{gOrig.call(b)}catch(e){}return}
- var ov=$("rgOv"),pg=$("rgPg"),nn=$("rgN"),tt=ov.querySelector(".rgTt"),tx=ov.querySelector(".rgTx"),t1=tt.textContent,t2=tx.textContent,C=326.7,D=300,t0=null,done=false,before=S.rows;
- b.disabled=true;b.setAttribute("aria-busy","true");
- tt.textContent="Jaza azimio";tx.textContent="Subiri, inajaza azimio…";
- window.rgHold=true;window.rgMsg=null;
- function set(p){p=Math.min(100,Math.max(0,p));nn.textContent=Math.floor(p);pg.style.strokeDashoffset=(C*(1-p/100)).toFixed(1)}
- function close(delay){setTimeout(function(){ov.classList.remove("on");window.rgHold=false;tt.textContent=t1;tx.textContent=t2;b.disabled=false;b.removeAttribute("aria-busy");var m=window.rgMsg;window.rgMsg=null;if(m)note(m)},delay)}
- function tick(ts){if(t0===null)t0=ts;var x=(ts-t0)/D;if(x>1)x=1;set(100*(x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2));if(x<1)requestAnimationFrame(tick);else if(!done){done=true;set(100);close(80)}}
- set(0);ov.classList.add("on");
- requestAnimationFrame(function(){requestAnimationFrame(function(){
-  var prev=genOk;genOk=was;
-  try{gOrig.call(b)}catch(e){try{console.error(e)}catch(_){}}finally{genOk=prev}
-  if(S.rows===before&&!before.length){done=true;close(0);return}
-  requestAnimationFrame(tick)})})};
+ try{gOrig.call(this)}catch(e){try{console.error(e)}catch(_){}}};
 /* Duara la % kwenye "Jaza andalio" */
 function rwProg(title,text,work,D){
  var ov=$("rgOv"),pg=$("rgPg"),nn=$("rgN"),tt=ov.querySelector(".rgTt"),tx=ov.querySelector(".rgTx"),t1=tt.textContent,t2=tx.textContent,C=326.7,t0=null,done=false;D=D||1600;
@@ -6091,7 +6177,7 @@ document.addEventListener("click",function(e){
  mmAsk(function(){$("gen").click()},false)},true);
 function autoGen(askM){
  var y=parseInt(S.info.mwaka,10),so=S.info.somo,cl=S.info.darasa;
- if(!y||!cl||!so||!(GEN[so]||(CURX[so]&&CURX[so][cl])))return;
+ if(!y||!cl||!so)return;
  var run=function(){genOk=true;try{$("gen").click()}finally{genOk=false}S.dirty=false};
  var go=function(){
   if(S.rows.length&&S.dirty){
@@ -6100,7 +6186,7 @@ function autoGen(askM){
  if(askM&&mmNeed())mmAsk(go,true);else go()}
 document.addEventListener("change",function(e){
  var id=e.target&&e.target.id;
- if(id==="darasa"||id==="somo"||id==="mwaka"||id==="muhula"){clearTimeout(autoT);autoT=setTimeout(function(){autoGen(id==="muhula"||id==="darasa"||S.info.mwishoMada==null)},250)}
+ if(id==="darasa"||id==="somo"||id==="mwaka"||id==="muhula"){clearTimeout(autoT);autoT=setTimeout(function(){autoGen(id==="muhula"||id==="darasa"||S.info.mwishoMada==null)},0)}
  else if(id==="aDarasa"||id==="aSomo"){clearTimeout(autoT);autoT=setTimeout(function(){
   var p=$("adPick");},250)}
 });
@@ -6560,153 +6646,49 @@ main#v-mipangilio #rwOwner .rw-about:not([open])>summary .own-s{align-items:cent
 })();
 </script>
 <style>
-html:not(.rw-unl) [data-rw="wa"][data-t="az"],html:not(.rw-unl) [data-rw="wa"][data-t="ad"]{display:none!important}
-#rwLic{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;color:#0E1B4D;position:fixed;inset:0;margin:0}
-#rwLic[open]{display:flex;align-items:center;justify-content:center}
-#rwLic::backdrop{background:rgba(8,14,40,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-#rwLic .lc{width:calc(100% - 36px);max-width:350px;margin:0;background:#fff;border-radius:28px;overflow:hidden;max-height:calc(100% - 28px);overflow-y:auto;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.45);font-family:"Plus Jakarta Sans",system-ui,sans-serif;animation:rwPop .28s cubic-bezier(.2,.9,.3,1.2)}
-#rwLic .lh{position:relative;padding:26px 18px 34px;color:#fff;background:radial-gradient(circle at 9% 14%,rgba(255,214,107,.55) 0 5px,transparent 6px),radial-gradient(circle at 92% 16%,rgba(255,255,255,.35) 0 4px,transparent 5px),radial-gradient(circle at 80% 40%,rgba(245,166,35,.5) 0 3px,transparent 4px),radial-gradient(circle at 18% 36%,rgba(255,255,255,.3) 0 3px,transparent 4px),linear-gradient(135deg,#0A1470 0%,#1E2A9A 50%,#F0500A 100%)}
-#rwLic .lh::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-1px;height:22px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0}
-#rwLic .lg{display:block;margin:0 auto;width:68px;height:68px;border-radius:20px;border:3px solid rgba(255,255,255,.9);background:#fff;box-shadow:0 8px 22px rgba(0,0,0,.35);object-fit:cover}
-#rwLic .rwb-t{display:block;font-size:15px;font-weight:700;opacity:.95}#rwLic .rwb{display:inline-block;margin:8px 0 2px;padding:5px 16px 6px;border-radius:999px;background:#fff;box-shadow:0 6px 16px -6px rgba(0,0,0,.45)}#rwLic .rwb>span{font:800 22px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;background:linear-gradient(90deg,#0A1470 0%,#1E2A9A 40%,#F0500A 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}#rwLic .rwb-h{margin-left:6px;font-size:20px}
-#rwLic h2{margin:12px 0 0;font:800 19px/1.25 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff}
-#rwLic .lb{padding:6px 20px 20px}
-#rwLic .lk{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:#ECFDF5;color:#047857;font:700 12.5px/1 "Plus Jakarta Sans",system-ui,sans-serif}
-#rwLic .lk svg{width:14px;height:14px}
-#rwLic .lf{display:flex;flex-direction:column;align-items:center;gap:3px;margin:-4px 0 16px;padding:11px 14px;border-radius:14px;background:linear-gradient(135deg,#FEF3C7,#FDE68A);border:2px solid #F59E0B;color:#78350F;box-shadow:0 6px 16px -8px rgba(245,158,11,.7)}#rwLic .lf b{font:800 20px/1.1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.8px;color:#B45309}#rwLic .lf span{font:700 13.5px/1.2 "Plus Jakarta Sans",system-ui,sans-serif}
-#rwLic p{margin:0 0 16px;font:500 14.5px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;color:#475569}
-#rwLic p#rwLicM{margin:0 0 16px;padding:13px 14px;border-radius:16px;background:linear-gradient(135deg,#EEF1FF,#FFF1E8);border:2px solid #FDBA8C;border-left:6px solid #F0500A;color:#0A1470;font:700 14.5px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;box-shadow:0 8px 18px -12px rgba(240,80,10,.55)}
-#rwLic .li{position:relative}
-#rwLic .li svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#94a3b8;pointer-events:none}
-#rwLic input{display:block;width:100%;box-sizing:border-box;padding:14px 14px 14px 44px;border:2px solid #dbe3f0;border-radius:14px;font:700 16px/1 "Plus Jakarta Sans",system-ui,sans-serif;text-align:center;letter-spacing:.6px;background:#F8FAFF;color:#0E1B4D;text-transform:none;outline:none;transition:border-color .15s,box-shadow .15s}
-#rwLic input:focus{border-color:#2563EB;box-shadow:0 0 0 4px rgba(37,99,235,.15);background:#fff}
-#rwLic input.bad{border-color:#dc2626;box-shadow:0 0 0 4px rgba(220,38,38,.12)}
-#rwLic .le{min-height:18px;margin:7px 0 6px;font:600 13px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;color:#dc2626}
-#rwLic button{display:block;width:100%;margin-top:9px;padding:14px;border:0;border-radius:14px;font:700 15px/1 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;transition:transform .1s,filter .15s}
-#rwLic button:active{transform:scale(.98)}
-#rwLic .ly{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;box-shadow:0 8px 18px -8px rgba(37,99,235,.8)}
-#rwLic .lw{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 18px -8px rgba(22,163,74,.8)}
-#rwLic .ln{background:none;color:#64748b;font-weight:600;box-shadow:none;padding:10px}
-#rwLic .lpc{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:#EFF4FF;border:1px dashed #2563EB;text-align:left;color:#16203A}
-#rwLic .lpc[hidden]{display:none}
-#rwLic .lpc b{display:block;margin:0 0 4px;font-size:14px}
-#rwLic .lpc p{margin:0 0 8px;font-size:13px;line-height:1.45;color:#475569}
-@media (min-width:700px) and (hover:hover) and (pointer:fine){
-#rwLic .lc{max-width:min(1000px,94%)}
-#rwLic .lb{padding:8px 40px 26px}
-#rwLic .rwb-t{font-size:22px}
-#rwLic .rwb>span{font-size:32px}
-#rwLic .lg{width:92px;height:92px}
-#rwLic .lk{font-size:18px;padding:9px 18px;margin-bottom:16px}
-#rwLic .lk svg{width:20px;height:20px}
-#rwLic .lf{font-size:20px;padding:14px 18px}
-#rwLic .lf b{font-size:26px}
-#rwLic .lf span{font-size:18px}
-#rwLic p#rwLicM{font-size:21px;padding:18px 20px}
-#rwLic input{font-size:22px;padding:18px 18px 18px 56px}
-#rwLic .li svg{width:26px;height:26px}
-#rwLic .le{font-size:17px}
-#rwLic button{font-size:21px;padding:19px}
-#rwLic .ln{font-size:18px}
-#rwLic .lpc{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;padding:20px 22px}
-#rwLic .lpc>b{grid-column:1/-1;font-size:21px}
-#rwLic .lpc .lpo{padding:14px 16px;border-radius:14px;background:#fff;border:1px solid #D6E2FF}
-#rwLic .lpc .lpo .lo{margin-top:0;font-size:19px}
-#rwLic .lpc p{font-size:19px;line-height:1.5}
-#rwLic .lpn span{font-size:27px}
-#rwLic .lpn button{font-size:17px;padding:11px 18px}
-}
-#rwLic .lpc .lo{margin:8px 0 3px;font-weight:800;font-size:13px;color:#1D3FA8}
-#rwLic .lpn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
-#rwLic .lpn span{flex:1 1 auto;font-weight:800;font-size:18px;letter-spacing:.5px;user-select:all;-webkit-user-select:all;color:#0E1B4D}
-#rwLic .lpn button{width:auto;margin:0;padding:8px 14px;border:0;border-radius:10px;background:#2563EB;color:#fff;font-weight:700;font-size:13px;cursor:pointer;box-shadow:none}
-#rwLic .lpn button.ok{background:#16a34a}
-@keyframes rwPop{from{transform:scale(.9) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+#rwMsg{border:0;padding:24px 20px 18px;width:calc(100% - 36px);max-width:340px;border-radius:24px;background:#fff;color:#0E1B4D;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.45);font-family:"Plus Jakarta Sans",system-ui,sans-serif;position:fixed;inset:0;margin:auto;height:fit-content}
+#rwMsg::backdrop{background:rgba(8,14,40,.62)}
+#rwMsg h2{margin:0 0 6px;font-size:20px;line-height:1.3}
+#rwMsg p{margin:0 0 16px;font-size:14px;color:#4A557A}
+#rwMsg button{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px;margin-top:10px;font:700 15px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+#rwMsg #rwMsgWa{background:#1FAF57;color:#fff}
+#rwMsg #rwMsgNo{background:#EEF1F8;color:#0E1B4D}
 </style>
-<dialog id="rwLic" aria-labelledby="rwLicT">
- <div class="lc">
-  <div class="lh">
-   <img class="lg" id="rwLicImg" alt="Ratibamwalimu">
-   <h2 id="rwLicT"><span class="rwb-t">Asante kwa kutumia</span><span class="rwb"><span>Ratibamwalimu</span></span></h2>
-  </div>
-  <div class="lb">
-   <div class="lk" id="rwLicChip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="rwLicChipT"></span></div>
-   <p id="rwLicM"></p>
-   <div class="lf" id="rwLicFree"><b>BURE KABISA</b><span>Hakuna malipo yoyote</span></div>
-   <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M13.5 9.5l2 2"/></svg><input id="rwLicIn" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ingiza code"></div>
-   <div class="le" id="rwLicE" role="alert"></div>
-   <button type="button" class="ly" id="rwLicOk">Thibitisha</button>
-   <div class="lpc" id="rwLicPc" hidden>
-    <b>Chagua njia moja ya kupata code</b>
-    <div class="lpo">
-     <p class="lo">Njia 1: Tumia simu yako</p>
-     <p>Chukua simu yako, fungua WhatsApp, kisha tuma ujumbe "Naomba code" na feedback yako kwenye namba hii:</p>
-     <div class="lpn"><span id="rwLicNum">+255 684 844 009</span><button type="button" id="rwLicCp">Nakili namba</button></div>
-    </div>
-    <div class="lpo">
-     <p class="lo">Njia 2: Tumia kompyuta</p>
-     <p>Bonyeza kitufe cha kijani hapa chini kufungua WhatsApp Web. Ukiombwa, skani QR code kwa simu yako.</p>
-    </div>
-   </div>
-   <button type="button" class="lw" id="rwLicWa"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="flex:none"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.3-.15-1.263-.465-2.403-1.485-.888-.795-1.484-1.77-1.66-2.07-.174-.3-.019-.465.13-.615.136-.135.301-.345.451-.523.146-.181.194-.301.297-.496.1-.21.049-.375-.025-.524-.075-.15-.672-1.62-.922-2.206-.24-.584-.487-.51-.672-.51-.172-.015-.371-.015-.571-.015-.2 0-.523.074-.797.359-.273.3-1.045 1.02-1.045 2.475s1.07 2.865 1.219 3.075c.149.18 2.095 3.195 5.076 4.483.709.3 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.696.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Tupe feedback upate code</span></button>
-   <button type="button" class="ln" id="rwLicNo">Ghairi</button>
-  </div>
- </div>
+<dialog id="rwMsg" aria-labelledby="rwMsgT">
+ <h2 id="rwMsgT">Maulizo au toa shukrani</h2>
+ <p>WhatsApp ni hiari.</p>
+ <button type="button" id="rwMsgWa"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="flex:none"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.3-.15-1.263-.465-2.403-1.485-.888-.795-1.484-1.77-1.66-2.07-.174-.3-.019-.465.13-.615.136-.135.301-.345.451-.523.146-.181.194-.301.297-.496.1-.21.049-.375-.025-.524-.075-.15-.672-1.62-.922-2.206-.24-.584-.487-.51-.672-.51-.172-.015-.371-.015-.571-.015-.2 0-.523.074-.797.359-.273.3-1.045 1.02-1.045 2.475s1.07 2.865 1.219 3.075c.149.18 2.095 3.195 5.076 4.483.709.3 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.696.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Tuma WhatsApp (hiari)</span></button>
+ <button type="button" id="rwMsgNo">Hapana, endelea</button>
 </dialog>
 <script>
 (function(){
  var $=function(i){return document.getElementById(i)};
- var LK="rw-lic",FREE=2,HS=["25aw7kepy9l","1x4j3k96h26"],WA="255684844009";
- function hs(s){var a=0xdeadbeef,c=0x41c6ce57,i,k;for(i=0;i<s.length;i++){k=s.charCodeAt(i);a=Math.imul(a^k,2654435761);c=Math.imul(c^k,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(c^(c>>>13),3266489909);c=Math.imul(c^(c>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&c)+(a>>>0)).toString(36)}
+ var LK="rw-lic",FREE=2,WA="255684844009",shown=false,next=null;
  function load(){var d;try{d=JSON.parse(localStorage.getItem(LK))}catch(e){d=null}
   if(!d||typeof d!=="object")d={};if(!Array.isArray(d.az))d.az=[];if(!Array.isArray(d.an))d.an=[];return d}
  function store(d){try{localStorage.setItem(LK,JSON.stringify(d))}catch(e){}}
- function unl(){document.documentElement.classList.toggle("rw-unl",!!load().ok)}
- unl();
- var MSG={
-  az:"Umeshatengeneza maazimio "+FREE+". Tupe feedback yako kupitia WhatsApp upate code ya kuendelea kutengeneza maazimio yote.",
-  an:"Umeshatengeneza maandalio "+FREE+". Tupe feedback yako kupitia WhatsApp upate code ya kuendelea kutengeneza maandalio yote.",
-  ra:"Tupe feedback yako kupitia WhatsApp upate code ya kuendelea."
+ var dlg=$("rwMsg"),no=$("rwMsgNo");
+ function go(){var f=next;next=null;if(dlg.open)dlg.close();else dlg.removeAttribute("open");if(f)setTimeout(f,50)}
+ no.onclick=go;
+ dlg.addEventListener("cancel",function(e){e.preventDefault();go()});
+ $("rwMsgWa").onclick=function(){
+  var pc=false;try{pc=window.matchMedia("(hover:hover) and (pointer:fine)").matches}catch(e){}
+  window.open((pc?"https://web.whatsapp.com/send?phone="+WA:"https://wa.me/"+WA),"_blank","noopener");
+  no.textContent=document.documentElement.lang==="en"?"Continue":"Endelea";
  };
- var CHIP={az:"Maazimio "+FREE+" yamekamilika",an:"Maandalio "+FREE+" yamekamilika"};
- try{var _ic=document.querySelector('link[rel="apple-touch-icon"]');if(_ic)$("rwLicImg").src=_ic.href}catch(e){}
-
-
-
- var dlg=$("rwLic"),inp=$("rwLicIn"),err=$("rwLicE"),pend=null;
- function openCode(type,onOk,onNo){
-  pend={ok:onOk,no:onNo};$("rwLicM").textContent=MSG[type]||MSG.ra;$("rwLicChipT").textContent=CHIP[type]||"";$("rwLicChip").style.display=CHIP[type]?"inline-flex":"none";
-  $("rwLicPc").hidden=!isPC();inp.value="";inp.classList.remove("bad");err.textContent="";$("rwLicWa").style.display="";$("rwLicNo").style.display="";
-  if(dlg.open)dlg.close();
+ function ask(run){
+  if(shown){run();return}
+  shown=true;next=run;
   try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}
-  setTimeout(function(){try{inp.focus()}catch(e){}},60);
  }
- function submit(){
-  var v=String(inp.value||"").trim().toLowerCase();
-  if(HS.indexOf(hs(v))<0){inp.classList.add("bad");err.textContent="Code si sahihi. Jaribu tena.";inp.select();return}
-  var d=load();d.ok=1;store(d);unl();var p=pend;pend=null;dlg.close();
-  if(p&&p.ok)setTimeout(p.ok,50);
- }
- function cancel(){var p=pend;pend=null;if(dlg.open)dlg.close();if(p&&p.no)p.no()}
- $("rwLicOk").onclick=submit;
- inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submit()}});
- inp.addEventListener("input",function(){inp.classList.remove("bad");err.textContent=""});
- $("rwLicNo").onclick=cancel;
- dlg.addEventListener("cancel",function(e){e.preventDefault();cancel()});
- function isPC(){try{return window.matchMedia("(hover:hover) and (pointer:fine)").matches}catch(e){return false}}
- $("rwLicWa").onclick=function(){var t=encodeURIComponent(document.documentElement.lang==="en"?"I would like a code":"Naomba code");window.open((isPC()?"https://web.whatsapp.com/send?phone="+WA+"&text=":"https://wa.me/"+WA+"?text=")+t,"_blank","noopener")};
- $("rwLicCp").onclick=function(){var b=this,n="+"+WA;function ok(){b.classList.add("ok");b.textContent="Imenakiliwa!";setTimeout(function(){b.classList.remove("ok");b.textContent="Nakili namba"},2000)}
-  try{navigator.clipboard.writeText(n).then(ok,function(){fb()})}catch(e){fb()}
-  function fb(){try{var r=document.createRange();r.selectNodeContents($("rwLicNum"));var sl=window.getSelection();sl.removeAllRanges();sl.addRange(r);document.execCommand("copy");ok()}catch(e){}}};
- /* type: az | an (kikomo cha bure) ; ra (code tu) */
- function gate(type,key,run,denied){
-  var d=load();
-  if(d.ok){run();return}
+ /* type: az | an (ujumbe baada ya 2 tofauti) ; ra (chapisha yote) */
+ function gate(type,key,run){
   if(type!=="ra"){
+   var d=load();
    if(d[type].indexOf(key)>=0){run();return}
    if(d[type].length<FREE){d[type].push(key);store(d);run();return}
   }
-  openCode(type,run,denied);
+  ask(run);
  }
  window.rwGate=gate;
 
@@ -6731,314 +6713,11 @@ html:not(.rw-unl) [data-rw="wa"][data-t="az"],html:not(.rw-unl) [data-rw="wa"][d
   if(me.value===""){me.setAttribute("data-prev","");return pO.call(me,ev)}
   var o=me.options[me.selectedIndex],
    key=[($("aDarasa")||{}).value,($("aSomo")||{}).value,String(o?o.text:me.value).slice(0,120)].join("|");
-  gate("an",key,function(){me.setAttribute("data-prev",me.value);pO.call(me,ev)},function(){me.value=me.getAttribute("data-prev")||""});
+  gate("an",key,function(){me.setAttribute("data-prev",me.value);pO.call(me,ev)});
  };
  var pa=window.chapishaMaandalioYote;
  if(typeof pa==="function")window.chapishaMaandalioYote=function(){var a=arguments;gate("ra","",function(){pa.apply(window,a)})};
 
-})();
-</script>
-
-<style>
-#rwDod{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;position:fixed;inset:0;margin:0;color:#16203A;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
-#rwDod[open]{display:flex;align-items:center;justify-content:center}
-#rwDod::backdrop{background:rgba(8,14,40,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-#rwDod *{box-sizing:border-box}
-#rwDod .dc{position:relative;display:flex;flex-direction:column;width:calc(100% - 28px);max-width:420px;max-height:min(calc(92*var(--vh,1vh)),720px);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.45);animation:rwPop .28s cubic-bezier(.2,.9,.3,1.2)}
-#rwDod .dc::after{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#2563EB,#7C3AED 45%,#FF6A1A);pointer-events:none}
-#rwDod .dx{position:absolute;top:12px;right:12px;z-index:6;width:36px;height:36px;padding:0;margin:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:400 22px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
-#rwDod .dh{flex:none;padding:16px 54px 12px;text-align:center;color:#fff;background:radial-gradient(360px 160px at 12% 0,rgba(37,99,235,.55),transparent 70%),radial-gradient(320px 160px at 92% 10%,rgba(255,106,26,.38),transparent 70%),#14264F}
-#rwDod .dl{display:block;width:44px;height:44px;margin:0 auto 6px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:#fff;object-fit:cover}
-#rwDod .dh h2{margin:0;font:800 18px/1.25 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff}
-#rwDod .dh p{display:none;margin:0;opacity:.8;font:500 13px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff}
-#rwDod .dpin{flex:none;padding:12px 16px 10px;background:#fff;border-bottom:1px solid #E1E7F3}
-#rwDod .dcode{margin:0 0 8px;padding:9px 12px;border-radius:14px;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;box-shadow:0 10px 18px -12px #2563EB;font:500 13px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;text-align:center}
-#rwDod .dcode b{color:#FFD27A}
-#rwDod .dfree{margin:0 2px;font:500 13px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;color:#5B6785;text-align:center}
-#rwDod .dfree b{color:#128C4A}
-#rwDod .dm{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px 18px;text-align:left}
-#rwDod .dprog{margin:0 0 14px;padding:8px 2px 10px}
-#rwDod .dpt{font:600 13px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;color:#5B6785;margin-bottom:7px}
-#rwDod .dtr{height:8px;border-radius:99px;background:#F1F4FB;overflow:hidden}
-#rwDod .dtr i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563EB,#FF6A1A);transition:width .35s ease}
-#rwDod .dprog.done .dtr i{background:linear-gradient(90deg,#25D366,#128C4A)}
-#rwDod .dprog.done .dpt{color:#128C4A}
-#rwDod form{margin:0;position:relative}
-#rwDod .step{display:none}
-#rwDod .step.on{display:block;animation:rwdFade .2s ease}
-#rwDod fieldset{border:0;padding:0 0 18px;margin:0 0 18px;min-width:0;border-bottom:1px solid #E1E7F3}
-#rwDod fieldset:last-of-type{border-bottom:0;margin-bottom:6px;padding-bottom:6px}
-#rwDod fieldset.gone{display:none}
-#rwDod legend,#rwDod label.q{display:block;float:none;width:100%;font:700 16px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;margin:0 0 12px;padding:0;color:#16203A}
-#rwDod .hint{font-weight:600;color:#DC2626;font-size:13px}
-#rwDod textarea{display:block;width:100%;min-height:92px;resize:vertical;font:500 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:#16203A;padding:14px 15px;border:1.5px solid transparent;border-radius:16px;background:#F1F4FB;margin:0}
-#rwDod textarea::placeholder{color:#5B6785;opacity:.8}
-#rwDod textarea:focus{outline:0;border-color:#2563EB;background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
-#rwDod .opts{display:flex;flex-wrap:wrap;gap:10px}
-#rwDod .opts label{position:relative;margin:0;display:block}
-#rwDod .opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;cursor:pointer}
-#rwDod .opts span{display:block;padding:11px 18px;border:1.5px solid transparent;border-radius:16px;font:500 15px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;background:#F1F4FB;color:#16203A;transition:background .15s,color .15s,box-shadow .15s,transform .1s}
-#rwDod .opts input:active+span{transform:scale(.97)}
-#rwDod .opts input:checked+span{background:linear-gradient(135deg,#2563EB,#1D3FA8);color:#fff;font-weight:700;box-shadow:0 10px 18px -10px #2563EB}
-#rwDod .opts input[type=checkbox]:checked+span::before{content:"\2713\00a0"}
-#rwDod .opts input:focus-visible+span{outline:3px solid rgba(37,99,235,.4);outline-offset:2px}
-#rwDod .opts.one{flex-wrap:nowrap;gap:6px}
-#rwDod .opts.one label{flex:1 1 auto;min-width:0}
-#rwDod .opts.one span{padding:11px 6px;white-space:nowrap;text-align:center;font-size:clamp(11px,3.2vw,14px)}
-#rwDod .stars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-#rwDod .stars span{padding:10px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
-#rwDod .stars b{font-size:24px;line-height:1;font-weight:400}
-#rwDod .stars small{font-size:11.5px;line-height:1.2;font-weight:600}
-#rwDod .stars input:checked+span{background:linear-gradient(135deg,#FFC857,#FF8A1F);color:#2A1700;box-shadow:0 10px 18px -10px #FF8A1F}
-#rwDod .de{min-height:20px;margin:6px 0 10px;font:600 14px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;color:#DC2626}
-#rwDod .de.soft{color:#5B6785}
-#rwDod .dn[hidden]{display:none}
-#rwDod .dn button{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:16px;border:0;border-radius:18px;background:linear-gradient(135deg,#25D366,#128C4A);color:#fff;font:700 15px/1 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 16px 26px -14px #128C4A}
-#rwDod .dn button:active{transform:scale(.985)}
-#rwDod .dn button svg{width:24px;height:24px;flex:none}
-#rwDod .dc.typing .dl,#rwDod .dc.typing .dh p,#rwDod .dc.typing .dpin,#rwDod .dc.typing .dprog{display:none}
-#rwDod .dc.typing .dh{padding:12px 54px 10px}
-#rwDod .dc.typing .dh h2{margin:0;font-size:16px}
-@media (max-height:620px){#rwDod .dl,#rwDod .dh p,#rwDod .dpin,#rwDod .dprog{display:none}#rwDod .dh{padding:12px 54px 10px}#rwDod .dh h2{margin:0;font-size:16px}}
-#rwDod .dd{display:none;padding:22px 20px 24px;text-align:center}
-#rwDod .dc.done .dpin,#rwDod .dc.done .dm{display:none}
-#rwDod .dc.done .dd{display:block;animation:rwdFade .25s ease}
-#rwDod .dc.done .dh{padding-bottom:16px}
-#rwDod .dd h3{margin:0 0 6px;font:800 18px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;color:#16203A}
-#rwDod .dd p{margin:0 0 14px;font:500 14px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:#475569}
-#rwDod .dk{margin:0 0 12px;padding:14px 12px;border:2px dashed #2563EB;border-radius:16px;background:#EFF4FF;color:#0E1B4D;font:800 26px/1.1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:1px;user-select:all;-webkit-user-select:all;word-break:break-all}
-#rwDod .dd button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:9px 0 0;padding:15px;border:0;border-radius:14px;font:700 15px/1 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
-#rwDod .dd .dcp{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;box-shadow:0 8px 18px -8px rgba(37,99,235,.8)}
-#rwDod .dd .dcp.ok{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 8px 18px -8px rgba(22,163,74,.8)}
-#rwDod .dd .dgo{background:none;color:#64748b;font-weight:600}
-#rwDod [hidden]{display:none!important}
-@keyframes rwdFade{from{opacity:0}}
-</style>
-<dialog id="rwDod" aria-labelledby="rwdT">
- <div class="dc" id="rwdC">
-  <button type="button" class="dx" id="rwdX" aria-label="Funga">&times;</button>
-  <div class="dh">
-   <img class="dl" id="rwdImg" alt="Ratibamwalimu">
-   <h2 id="rwdT">Dodoso la Ratibamwalimu</h2>
-   <p>Inachukua sekunde 30 tu. Jibu lako litatuboreshea mfumo.</p>
-  </div>
-  <div class="dpin">
-   <p class="dcode">&#128273; Ukishatuma dodoso, utapokea <b>code ya kuendelea</b> moja kwa moja (automatiki).</p>
-   <p class="dfree">Mfumo huu ni <b>BURE</b>, hakuna malipo.</p>
-  </div>
-  <div class="dm">
-   <div class="dprog" id="rwdP" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div class="dpt" id="rwdPT">Umejibu 0 kati ya 5</div><div class="dtr"><i id="rwdPB"></i></div></div>
-   <form id="rwdF" novalidate>
-<div class="step on" data-step="0">
-  <fieldset>
-    <legend>Wewe ni nani?</legend>
-    <div class="opts one" data-name="wadhifa">
-      <label><input type="radio" name="wadhifa" value="Mwalimu"><span>Mwalimu</span></label>
-      <label><input type="radio" name="wadhifa" value="Mwalimu Mkuu"><span>Mwalimu Mkuu</span></label>
-      <label><input type="radio" name="wadhifa" value="Mwalimu wa Taaluma"><span>Mwalimu wa Taaluma</span></label>
-    </div>
-  </fieldset>
-  <fieldset>
-    <legend>Unatumia kifaa gani?</legend>
-    <div class="opts one">
-      <label><input type="radio" name="kifaa" value="Simu"><span>Simu</span></label>
-      <label><input type="radio" name="kifaa" value="Kishikwambi"><span>Kishikwambi</span></label>
-      <label><input type="radio" name="kifaa" value="Kompyuta"><span>Kompyuta</span></label>
-    </div>
-  </fieldset>
-  <fieldset>
-    <legend>Mfumo ni rahisi kiasi gani kutumia?</legend>
-    <div class="opts stars">
-      <label><input type="radio" name="rate" value="1"><span><b>😞</b><small>Ngumu sana</small></span></label>
-      <label><input type="radio" name="rate" value="2"><span><b>😕</b><small>Ngumu</small></span></label>
-      <label><input type="radio" name="rate" value="3"><span><b>😐</b><small>Wastani</small></span></label>
-      <label><input type="radio" name="rate" value="4"><span><b>🙂</b><small>Rahisi</small></span></label>
-      <label><input type="radio" name="rate" value="5"><span><b>😄</b><small>Rahisi sana</small></span></label>
-    </div>
-  </fieldset>
-</div>
-
-<div class="step" data-step="1">
-  <fieldset>
-    <legend>Unatumia sehemu gani zaidi? <span class="hint">(chagua zaidi ya moja)</span></legend>
-    <div class="opts">
-      <label><input type="checkbox" name="sehemu" value="Azimio la kazi"><span>Azimio la kazi</span></label>
-      <label><input type="checkbox" name="sehemu" value="Andalio"><span>Andalio</span></label>
-      <label><input type="checkbox" name="sehemu" value="Ratiba"><span>Ratiba</span></label>
-    </div>
-  </fieldset>
-  <fieldset>
-    <legend>Je, mfumo umekuokolea muda?</legend>
-    <div class="opts one">
-      <label><input type="radio" name="muda" value="Ndiyo sana"><span>Ndiyo sana</span></label>
-      <label><input type="radio" name="muda" value="Kiasi"><span>Kiasi</span></label>
-      <label><input type="radio" name="muda" value="Hapana"><span>Hapana</span></label>
-    </div>
-  </fieldset>
-</div>
-
-<div class="step" data-step="2">
-  <fieldset>
-    <label class="q" for="rwdTatizo">Umekumbana na tatizo lolote?</label>
-    <textarea id="rwdTatizo" placeholder="Eleza kwa ufupi (kama halipo, andika 'hakuna')"></textarea>
-  </fieldset>
-  <fieldset>
-    <label class="q" for="rwdOngeza">Ungependa tuongeze nini?</label>
-    <textarea id="rwdOngeza" placeholder="Wazo lako hapa"></textarea>
-  </fieldset>
-</div>
-
-  
-    <p class="de" id="rwdE" role="alert"></p>
-    <div class="dn" id="rwdN" hidden><button type="submit" id="rwdS"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.3-.15-1.263-.465-2.403-1.485-.888-.795-1.484-1.77-1.66-2.07-.174-.3-.019-.465.13-.615.136-.135.301-.345.451-.523.146-.181.194-.301.297-.496.1-.21.049-.375-.025-.524-.075-.15-.672-1.62-.922-2.206-.24-.584-.487-.51-.672-.51-.172-.015-.371-.015-.571-.015-.2 0-.523.074-.797.359-.273.3-1.045 1.02-1.045 2.475s1.07 2.865 1.219 3.075c.149.18 2.095 3.195 5.076 4.483.709.3 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.696.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Tuma kupitia WhatsApp</button></div>
-   </form>
-  </div>
-  <div class="dd" id="rwdD" aria-live="polite">
-   <h3 id="rwdDh">Tuma ujumbe WhatsApp</h3>
-   <p id="rwdDp">Bonyeza <b>Tuma</b> kwenye WhatsApp, kisha rudi hapa. Code yako itaonekana ukirudi.</p>
-   <div class="dk" id="rwdK">&bull; &bull; &bull; &bull; &bull;</div>
-   <button type="button" class="dgo" id="rwdSent" hidden>Nimetuma ujumbe, nipe code</button>
-   <button type="button" class="dgo" id="rwdGo" hidden>Endelea</button>
-  </div>
- </div>
-</dialog>
-<script>
-(function(){
- var WA="255684844009";
- var $=function(i){return document.getElementById(i)};
- var dlg=$("rwDod"),f=$("rwdF"),err=$("rwdE"),card=$("rwdC");
- try{var ic=document.querySelector('link[rel="apple-touch-icon"]');if(ic)$("rwdImg").src=ic.href}catch(e){}
- function val(n){var e=f.querySelector('input[name="'+n+'"]:checked');return e?e.value:""}
- function all(n){return Array.prototype.map.call(f.querySelectorAll('input[name="'+n+'"]:checked'),function(e){return e.value}).join(", ")}
- function txt(id){return $(id).value.trim()}
- var steps=f.querySelectorAll(".step"),cur=0,tmr,nav=$("rwdN");
- var Q=[["wadhifa","Wewe ni nani?",0],["kifaa","Unatumia kifaa gani?",0],["rate","Mfumo ni rahisi kiasi gani kutumia?",0],["sehemu","Unatumia sehemu gani zaidi?",1],["muda","Je, mfumo umekuokolea muda?",1],["rwdTatizo","Umekumbana na tatizo lolote?",2],["rwdOngeza","Ungependa tuongeze nini?",2]];
- function need(k){return true}
- function answered(k){return k==="sehemu"?!!f.querySelector('input[name="sehemu"]:checked'):(k==="rwdTatizo"||k==="rwdOngeza")?!!txt(k):!!val(k)}
- function missing(step){for(var i=0;i<Q.length;i++){if((step===undefined||Q[i][2]===step)&&need(Q[i][0])&&!answered(Q[i][0]))return Q[i]}return null}
- function complete(n){return n<2&&!missing(n)}
- function show(n){
-  cur=n;
-  Array.prototype.forEach.call(steps,function(el,i){el.classList.toggle("on",i===n)});
-  nav.hidden=n!==steps.length-1;
-  err.textContent="";err.classList.remove("soft");
-  var m=dlg.querySelector(".dm");if(m)m.scrollTop=0;
- }
- function upd(){
-  var n=0;["wadhifa","kifaa","rate","muda"].forEach(function(k){if(val(k))n++});
-  if(f.querySelector('input[name="sehemu"]:checked'))n++;
-  $("rwdPB").style.width=(n/5*100)+"%";
-  var p=$("rwdP");p.setAttribute("aria-valuenow",n);p.classList.toggle("done",n===5);
-  $("rwdPT").textContent=n===5?"Umemaliza. Ongeza maoni kisha tuma.":"Umejibu "+n+" kati ya 5";
- }
- function auto(delay){
-  clearTimeout(tmr);
-  if(!complete(cur))return;
-  var c=cur;tmr=setTimeout(function(){if(cur===c)show(c+1)},delay||350);
- }
- function hideAnswered(){
-  if(cur>1||complete(cur))return;
-  Array.prototype.forEach.call(steps[cur].querySelectorAll("fieldset"),function(fs){
-   if(fs.querySelector('input[type="radio"]:checked'))fs.classList.add("gone");
-  });
- }
- f.addEventListener("change",function(e){
-  err.textContent="";err.classList.remove("soft");upd();
-  var q=cur<2?missing(cur):null;
-  if(q){err.classList.add("soft");err.textContent="Bado: "+q[1]}
-  hideAnswered();
-  auto(e.target.type==="checkbox"?1300:350);
- });
- 
- 
- f.addEventListener("input",function(){err.textContent="";err.classList.remove("soft")});
- f.addEventListener("focusin",function(e){
-  if(e.target.tagName!=="TEXTAREA")return;
-  card.classList.add("typing");
-  setTimeout(function(){try{e.target.scrollIntoView({block:"center"})}catch(_){}},300);
- });
- f.addEventListener("focusout",function(){
-  setTimeout(function(){if(!document.activeElement||document.activeElement.tagName!=="TEXTAREA")card.classList.remove("typing")},150);
- });
- f.addEventListener("submit",function(e){
-  e.preventDefault();
-  err.classList.remove("soft");
-  var q=missing();
-  if(q){show(q[2]);err.textContent="Tafadhali jibu swali: "+q[1];return}
-  var en=document.documentElement.lang==="en";
-  var TR={"Mwalimu":"Teacher","Mwalimu Mkuu":"Head Teacher","Mwalimu wa Taaluma":"Academic Teacher","Simu":"Phone","Kishikwambi":"Tablet","Kompyuta":"Computer","Azimio la kazi":"Scheme of work","Andalio":"Lesson plan","Ratiba":"Timetable","Ndiyo sana":"Yes, a lot","Kiasi":"Somewhat","Hapana":"No"};
-  function tr(s){return en&&TR[s]?TR[s]:s}
-  function trAll(s){return s?s.split(", ").map(tr).join(", "):s}
-  TR["Ndiyo"]="Yes";TR["Maazimo yote"]="All schemes of work";TR["Maandalio yote"]="All lesson plans";
-  var m=en?["I am one of the Ratibamwalimu users. Here are my questionnaire answers:","","*Ratibamwalimu Questionnaire*","",
-   "*Role:* "+(tr(val("wadhifa"))||"-"),
-   "*Device:* "+(tr(val("kifaa"))||"-"),
-   "*Ease of use:* "+val("rate")+"/5 ("+["","Very hard","Hard","Average","Easy","Very easy"][+val("rate")]+")",
-   "*Parts I use:* "+(trAll(all("sehemu"))||"-"),
-   "*Saved time:* "+(tr(val("muda"))||"-"),
-   "*Problem:* "+(txt("rwdTatizo")||"-"),
-   "*Suggestion:* "+(txt("rwdOngeza")||"-"),"","I have participated."].join("\n"):
-  ["Mimi ni mmoja wa watumiaji wa Ratibamwalimu. Haya ni majibu yangu ya dodoso:","","*Dodoso la Ratibamwalimu*","",
-   "*Wadhifa:* "+(val("wadhifa")||"-"),
-   "*Kifaa:* "+(val("kifaa")||"-"),
-   "*Urahisi wa kutumia:* "+val("rate")+"/5 ("+["","Ngumu sana","Ngumu","Wastani","Rahisi","Rahisi sana"][+val("rate")]+")",
-   "*Sehemu ninazotumia:* "+(all("sehemu")||"-"),
-   "*Umeokoa muda:* "+(val("muda")||"-"),
-   "*Tatizo:* "+(txt("rwdTatizo")||"-"),
-   "*Pendekezo:* "+(txt("rwdOngeza")||"-"),"","Nimeshiriki."].join("\n");
-  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank","noopener");
-  showDone();
- });
- var CB="YWRuaWx1bHVr",revealed=false,away=0,hideAt=0,fbT=null;
- function theCode(){return atob(CB).split("").reverse().join("")}
- function stopWatch(){document.removeEventListener("visibilitychange",onVis);window.removeEventListener("blur",onBlur);window.removeEventListener("focus",onFocus);clearTimeout(fbT)}
- function onBlur(){if(!hideAt)hideAt=Date.now()}
- function onFocus(){if(hideAt){away+=Date.now()-hideAt;hideAt=0}if(away>=4000)reveal()}
- function onVis(){if(document.hidden)onBlur();else onFocus()}
- function reveal(){
-  if(revealed)return;revealed=true;stopWatch();
-  $("rwdDh").innerHTML="Asante kwa kushiriki!";
-  $("rwdDp").innerHTML="Hii ndiyo <b>code yako ya kuendelea</b>. Tumeiweka kwenye kisanduku cha code kiotomatiki, bonyeza <b>Thibitisha</b> tu.";
-  $("rwdK").textContent=theCode();$("rwdSent").hidden=true;$("rwdGo").hidden=false;fillCode();
- }
- function showDone(){
-  clearTimeout(tmr);card.classList.remove("typing");
-  revealed=false;away=0;hideAt=0;stopWatch();
-  $("rwdDh").textContent="Tuma ujumbe WhatsApp";
-  $("rwdDp").innerHTML="Bonyeza <b>Tuma</b> kwenye WhatsApp, kisha rudi hapa. Code yako itaonekana ukirudi.";
-  $("rwdK").innerHTML="&bull; &bull; &bull; &bull; &bull;";$("rwdGo").hidden=true;$("rwdSent").hidden=true;
-  card.classList.add("done");
-  document.addEventListener("visibilitychange",onVis);window.addEventListener("blur",onBlur);window.addEventListener("focus",onFocus);
-  fbT=setTimeout(function(){if(!revealed)$("rwdSent").hidden=false},20000);
-  var m=dlg.querySelector(".dd");if(m)m.scrollTop=0;
- }
- $("rwdSent").onclick=reveal;
- function fillCode(){if(!revealed)return;var i=$("rwLicIn");if(i){i.value=theCode();i.classList.remove("bad");var e=$("rwLicE");if(e)e.textContent="";var mm=$("rwLicM");if(mm)mm.textContent="Code yako iko tayari. Bonyeza Thibitisha kuendelea.";var ch=$("rwLicChip");if(ch)ch.style.display="none";["rwLicWa","rwLicNo"].forEach(function(k){var x=$(k);if(x)x.style.display="none"})}}
- $("rwdGo").onclick=function(){closeD(true)};
- function reset(){
-  try{$("rwdPayYes").hidden=true;$("rwdPayNo").hidden=true}catch(e){}
-  card.classList.remove("done");revealed=false;stopWatch();
-  f.reset();clearTimeout(tmr);
-  Array.prototype.forEach.call(f.querySelectorAll("fieldset.gone"),function(x){x.classList.remove("gone")});
-  card.classList.remove("typing");upd();show(0);
- }
- function openD(){
-  reset();
-  if(dlg.open)return;
-  try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}
- }
- function closeD(sent){
-  clearTimeout(tmr);
-  if(dlg.open)dlg.close();
-  if(sent){fillCode();var ok=$("rwLicOk");if(ok){setTimeout(function(){try{ok.focus()}catch(e){}},200)}}
- }
- $("rwdX").onclick=function(){closeD(false)};
- dlg.addEventListener("click",function(e){if(e.target===dlg)closeD(false)});
- dlg.addEventListener("cancel",function(e){e.preventDefault();closeD(false)});
- var lw=$("rwLicWa");
- if(lw)lw.onclick=function(){openD()};
- window.rwDodoso={open:openD,close:function(){closeD(false)}};
- reset();
 })();
 </script>
 
@@ -7110,6 +6789,7 @@ Object.assign(MAP,{"Mbadala: shule zenye vipindi 6 siku moja":"Alternative: scho
 Object.assign(MAP,{"KIPINDI CHA DINI":"RELIGION PERIOD","MUHIMU:":"IMPORTANT:","Washa tiki ukitaka madarasa yote yafundishwe Elimu ya Dini siku moja na kipindi kimoja.":"Tick this if you want all classes to be taught Religious Education on the same day and period.","Shule zenye vipindi 6 siku moja tu; siku nyingine zinabaki na vipindi vyote.":"For schools with 6 periods on one day only; other days keep all their periods.","Kiweke kwenye nafasi wazi; hubaki hata ukitengeneza ratiba upya.":"Place it in a free slot; it stays even if you regenerate the timetable.","Ukiacha Mwanzo au Mwisho wazi, haitaonekana kwenye ratiba.":"If you leave Start or End empty, it will not appear on the timetable."});
 Object.assign(MAP,{"(vinafuata mtaala wa darasa husika)":"(they follow the curriculum of the relevant class)","Tafadhari Angalia":"Please Check","Funga":"Close","Rejea:":"Reference:","Idadi ya vipindi (Darasa III–VI) inatokana na Mtaala Mpya 2023, uk. 20, Jedwali Na. 6.":"The number of periods (Classes III–VI) comes from the New Curriculum 2023, p. 20, Table No. 6.","Kipindi cha michezo":"Sports period","Kiweke kwenye nafasi wazi: kipindi kimoja au viwili, kwa madarasa yote muda mmoja au kila darasa na muda wake.":"Place it in free slots: one or two periods, for all classes at the same time or each class at its own time.","+ Ongeza kipindi cha michezo":"+ Add sports period","Ongeza kipindi cha michezo":"Add sports period","Nafasi wazi zilizobaki:":"Free slots left:","Vipindi kwa kila darasa":"Periods per class","Kipindi 1":"1 period","Vipindi 2 (mfululizo)":"2 periods (consecutive)","Madarasa yote muda mmoja":"All classes at the same time","Kila darasa na muda wake":"Each class at its own time","Kipindi cha kuanza":"Starting period","Mwalimu (si lazima)":"Teacher (optional)","Futa kipindi cha michezo?":"Delete the sports period?","Madarasa yote yatakuwa tupu, pamoja na vipindi vya michezo. Mipangilio itabaki.":"All classes will be empty, including sports periods. Settings will stay."});
 Object.assign(MAP,{"Kiweke kwenye":"Place it in","nafasi wazi":"free slots","kipindi kimoja au viwili":"one or two periods",", kwa":", for"});
+Object.assign(MAP,{"Maulizo au toa shukrani":"Questions or say thanks","WhatsApp ni hiari.":"WhatsApp is optional.","Tuma WhatsApp (hiari)":"Send on WhatsApp (optional)","Hapana, endelea":"No, continue"});
 Object.assign(MAP,{"Chagua njia moja ya kupata code":"Choose one way to get a code","Njia 1: Tumia simu yako":"Option 1: Use your phone","Chukua simu yako, fungua WhatsApp, kisha tuma ujumbe \"Naomba code\" na feedback yako kwenye namba hii:":"Take your phone, open WhatsApp, then send the message \"I would like a code\" and your feedback to this number:","Njia 2: Tumia kompyuta":"Option 2: Use your computer","Bonyeza kitufe cha kijani hapa chini kufungua WhatsApp Web. Ukiombwa, skani QR code kwa simu yako.":"Click the green button below to open WhatsApp Web. If asked, scan the QR code with your phone.","Nakili namba":"Copy number","Imenakiliwa!":"Copied!"});
 Object.assign(MAP,{"Faragha yako ni kipaumbele chetu: Ratibamwalimu haina database wala seva inayokusanya taarifa zako.": "Your privacy is our priority: Ratibamwalimu has no database or server that collects your information.", "Hakuna database: mfumo wote ni faili moja la HTML (Single HTML) lenye kila kitu ndani yake.": "No database: the whole system is a single HTML file with everything inside it.", "Hakuna kujisajili (No register).": "No registration.", "Hakuna kuingia (No sign in).": "No sign-in.", "Data zako zinabaki kwenye kifaa chako tu.": "Your data stays on your device only.", "Hatuchukui taarifa yoyote yako.": "We do not take any of your information.", "Hakuna mtu wa kati (no middleman): taarifa zako hazipitii kwa mtu yeyote.": "No middleman: your information does not pass through anyone.", "Hifadhi nakala (Backup) mara kwa mara ili usipoteze kazi.": "Back up your data regularly so you don't lose your work.", "Hakuna database, hakuna kujisajili wala kuingia: taarifa za mtumiaji hubaki kwenye kifaa chake tu na hatuchukui taarifa yoyote.": "No database, registration or sign-in: user information stays on their own device and we do not take any of it."});
 EX.f=(EX.f||[]).concat(Object.keys(NEWM),["Taasisi ya Elimu Tanzania. (2020) Uraia na Maadili Kitabu Cha Mwanafunzi darasa la Saba. Dar es Salaam."]);
@@ -7200,7 +6880,7 @@ var MU=null,UPF=Object.create(null);
 function trSub(x){return Object.prototype.hasOwnProperty.call(MAP,x)?MAP[x]:x}
 function trSpecial(k){var m=/^TET \(2023\), (.+) kitabu cha mwanafunzi (?:DRS ([IVX]+)|Awali), TET, Dar es Salaam$/.exec(k);if(m)return 'TET (2023), '+trSub(m[1])+" pupil's book "+(m[2]?'Class '+m[2]:'Pre-primary')+', TET, Dar es Salaam';return null}
 function upLookup(k){if(k.length<5||k!==k.toUpperCase()||k===k.toLowerCase())return null;if(!MU){MU=Object.create(null);for(var x in MAP){var u=x.toUpperCase();if(!(u in MU))MU[u]=MAP[x]}}var r=MU[k];if(r===undefined)return null;UPF[k]=1;return String(r).toUpperCase()}
-function lookup(k){var c=TC[k];if(c!==undefined)return c;var r;if(Object.prototype.hasOwnProperty.call(MAP,k))r=MAP[k];else{r=trDate(k);if(r===null)r=trSpecial(k);if(r===null||r===undefined)r=k.length>400?null:trRule(k);if(r===null||r===undefined)r=upLookup(k)}if(r===undefined)r=null;if(++TCN>20000){TC=Object.create(null);TCN=0}TC[k]=r;return r}
+function lookup(k){if(k.indexOf('TAREHE YA KUFUNGA SHULE:')===0)return k.replace('TAREHE YA KUFUNGA SHULE:','SCHOOL CLOSING DATE:');var c=TC[k];if(c!==undefined)return c;var r;if(Object.prototype.hasOwnProperty.call(MAP,k))r=MAP[k];else{r=trDate(k);if(r===null)r=trSpecial(k);if(r===null||r===undefined)r=k.length>400?null:trRule(k);if(r===null||r===undefined)r=upLookup(k)}if(r===undefined)r=null;if(++TCN>20000){TC=Object.create(null);TCN=0}TC[k]=r;return r}
 function ruleMemo(k){var c=RC[k];if(c!==undefined)return c;var r=k.length>400?null:trRule(k);if(r===undefined)r=null;if(++RCN>5000){RC=Object.create(null);RCN=0}RC[k]=r;return r}
 function kiswAd(){try{var vd=document.getElementById('v-andalio'),as=document.getElementById('aSomo');return !!(vd&&vd.classList.contains('on')&&as&&as.value==='Kiswahili')}catch(x){return false}}
 function kiswContent(n){var e=n.nodeType===1?n:n.parentNode;try{if(kiswAd())return true;if(!e||!e.closest)return false;if(e.closest('header')){var va2=document.getElementById('v-azimio'),sm2=document.getElementById('somo'),vd2=document.getElementById('v-andalio'),as2=document.getElementById('aSomo');return !!((va2&&va2.classList.contains('on')&&sm2&&sm2.value==='Kiswahili')||(vd2&&vd2.classList.contains('on')&&as2&&as2.value==='Kiswahili'))}var ad_=e.closest('#v-andalio,#adPrev,#adTbl,#adMeta');if(ad_){var as_=document.getElementById('aSomo');return !!as_&&as_.value==='Kiswahili'}var c=e.closest('#rows td:not(.act),#adTbl td:not(.lb),#prev td,#azComp td,#umCard,#prev,#v-azimio');if(!c)return false;var so=document.getElementById(c.closest('#adTbl')?'aSomo':'somo');return !!so&&so.value==='Kiswahili'}catch(x){return false}}
@@ -7210,7 +6890,7 @@ function trText(n){
   var k=norm(v), t=lookup(k);
   if(t===null)return;
   if(kiswContent(n))return;
-  if(skipped(n)&&!FSET[k]&&!UPF[k]&&!FORCERE.some(function(r){return r.test(k)}))return;
+  if(skipped(n)&&k.indexOf('TAREHE YA KUFUNGA SHULE:')!==0&&!FSET[k]&&!UPF[k]&&!FORCERE.some(function(r){return r.test(k)}))return;
   var lead=v.match(/^\s*/)[0], trail=v.match(/\s*$/)[0], out=lead+t+trail;
   n.__sw=v; n.__en=out; n.nodeValue=out;
 }
@@ -7296,7 +6976,7 @@ window.rwMap=MAP;window.rwTx=function(k){return Object.prototype.hasOwnProperty.
 /* Marekebisho ya tafsiri: tafuta pia bila kujali HERUFI KUBWA, namba za umahiri, nukta za mwisho na mistari mingi */
 (function(){var base=window.rwTr,IDX=null,NUM=/^((?:\d+(?:\.\d+)*\.?|[a-z]\))\s+)/;
  function key(t){return norm(String(t)).replace(NUM,'').replace(/[\s.;,:]+$/,'').toLowerCase()}
- function one(x){var r=base(x);
+ function one(x){var r=base(x);var kf=/^TAREHE YA KUFUNGA SHULE:\s*(.*)$/i.exec(norm(x));if(kf)return 'SCHOOL CLOSING DATE: '+kf[1];
   var tm=/^TET \(2023\), (.+?) kitabu cha mwanafunzi (.+)$/.exec(r);if(tm)return 'TET (2023), '+(MAP[tm[1]]||tm[1])+" pupil's book "+tm[2];
   if(norm(x)==='Mitihani na majaribio')return 'Examinations and tests';
   if(r!==x||!x.trim())return r;
@@ -7928,5 +7608,50 @@ html body .ow-ct .t b,html body .ow-ct .t small{display:block;overflow-wrap:anyw
 html body .ow-ct .t small{font-size:11px}
 html body .ow-ct .go{width:100%!important;margin-top:auto!important}
 </style>
-</body>
+<style id="pdf-vipimo">
+@media print{
+html body #prev#prev#prev table th,html body #prev#prev#prev table td{background:transparent!important;color:#000!important;}
+html body #prev#prev#prev table thead th{font-family:'Times New Roman',Tinos,'Liberation Serif',serif!important;font-size:12pt!important;font-weight:700!important}
+html body #prev#prev#prev table thead th:nth-child(-n+7):nth-child(n+4){font-size:11pt!important}
+html body #prev#prev#prev table tbody td,html body #prev#prev#prev table tbody td *{font-family:Calibri,Carlito,sans-serif!important;font-size:11pt!important}
+html body #prev#prev#prev table tbody td.n,html body #prev#prev#prev table tbody td.n *,html body #prev#prev#prev table tbody td.mv,html body #prev#prev#prev table tbody td.mh,html body #prev#prev#prev table tbody td.jm{font-size:9pt!important;font-weight:700!important}
+html body #prev#prev#prev table tbody td.rj{font-weight:700!important}
+html body #prev#prev#prev table tbody tr.ban td,html body #prev#prev#prev table tbody tr.brk td,html body #prev#prev#prev table tbody tr.exm td{font-size:14pt!important;font-weight:700!important}
+html body #prev#prev#prev .cv-t{font-family:Calibri,Carlito,sans-serif!important;background:transparent!important;color:#000!important;font-size:36pt!important;font-weight:700!important}
+html body #prev#prev#prev .cv-d b,html body #prev#prev#prev .cv-d span{font-family:Calibri,Carlito,sans-serif!important;background:transparent!important;color:#000!important;font-size:24pt!important;font-weight:700!important}
+html body #prev#prev#prev .ac-t th,html body #prev#prev#prev .ac-t td,html body #prev#prev#prev .ac-t td *{font-family:Calibri,Carlito,sans-serif!important;background:transparent!important;color:#000!important;font-size:var(--cz,16pt)!important}
+}
+html body .rw-box .rw-cap table th,html body .rw-box .rw-cap table td{background:transparent!important;color:#000!important;}
+html body .rw-box .rw-cap table thead th{font-family:'Times New Roman',Tinos,'Liberation Serif',serif!important;font-size:12pt!important;font-weight:700!important}
+html body .rw-box .rw-cap table thead th:nth-child(-n+7):nth-child(n+4){font-size:11pt!important}
+html body .rw-box .rw-cap table tbody td,html body .rw-box .rw-cap table tbody td *{font-family:Calibri,Carlito,sans-serif!important;font-size:11pt!important}
+html body .rw-box .rw-cap table tbody td.n,html body .rw-box .rw-cap table tbody td.n *,html body .rw-box .rw-cap table tbody td.mv,html body .rw-box .rw-cap table tbody td.mh,html body .rw-box .rw-cap table tbody td.jm{font-size:9pt!important;font-weight:700!important}
+html body .rw-box .rw-cap table tbody td.rj{font-weight:700!important}
+html body .rw-box .rw-cap table tbody tr.ban td,html body .rw-box .rw-cap table tbody tr.brk td,html body .rw-box .rw-cap table tbody tr.exm td{font-size:14pt!important;font-weight:700!important}
+</style>
+<script>
+window.addEventListener("beforeprint",function(){var c=document.getElementById("azComp");if(!c)return;var n=0;[].forEach.call(c.querySelectorAll("tbody td:last-child"),function(t){n+=Math.max(1,t.children.length)});c.style.setProperty("--cz",n<=5?"24pt":n<=9?"20pt":"16pt");var t=c.querySelector(".ac-t");if(t&&!t.caption){var h=t.createCaption(),th=t.querySelector("th");h.textContent=th&&/competence/i.test(th.textContent)?"SUMMARY OF COMPETENCES":"MUHTASARI WA UMAHIRI";h.style.cssText="font:700 28pt Calibri,Carlito,sans-serif;color:#000;text-align:center;padding:0 0 12pt"}
+[].forEach.call(c.querySelectorAll(".ac-t td, .ac-t td *"),function(e){e.style.setProperty("font-style","normal","important")})});
+</script>
+<style id="hv-skrini">@media screen{html body #prev:not(.rw-cap) thead th img.hv{filter:invert(1)!important}}</style>
+<script id="maoni-wima">
+/* MWEZI, WIKI, IDADI YA VIPINDI na MAONI zisimame: zinachorwa kama picha (PNG) ili kila kitengeneza PDF kizionyeshe */
+(function(){var p=document.getElementById("prev");if(!p)return;
+function pic(w){var m=w.match(/^(IDADI YA|NUMBER OF) (.+)$/),L=m?[m[1],m[2]]:[w],W=m?34:20,H=96,z=m?13:15,c=document.createElement("canvas");c.width=W*4;c.height=H*4;var g=c.getContext("2d");g.scale(4,4);g.translate(W/2,H/2);g.rotate(-Math.PI/2);g.fillStyle="#000";g.font="700 "+z+"px 'Times New Roman',Tinos,serif";g.textAlign="center";g.textBaseline="middle";L.forEach(function(l,n){g.fillText(l,0,(n-(L.length-1)/2)*(z+2),H-2)});
+ return '<img class="hv" alt="'+w+'" width="'+W+'" height="'+H+'" src="'+c.toDataURL("image/png")+'" style="display:block;margin:0 auto;width:'+W+'px;height:'+H+'px;max-width:none">'}
+function f(){[].forEach.call(p.querySelectorAll("thead th"),function(t){var w=t.textContent.trim().replace(/\s+/g," ");if(/^(maoni|remarks|mwezi|month|wiki|week|vipindi|periods|idadi ya vipindi|number of periods)$/i.test(w))t.innerHTML=pic(w.toUpperCase())})}
+new MutationObserver(f).observe(p,{childList:true,subtree:true,characterData:true});window.addEventListener("beforeprint",f);f()})();
+</script>
+<style id="exp-katikati">
+/* Vitufe vya kupakua: maandishi yakae katikati, ikoni kushoto */
+html body #expdlg #exXls,html body #expdlg #exDoc,html body #expdlg #exPdf{position:relative!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;min-height:92px!important;padding:14px 68px!important;text-align:center!important}
+html body #expdlg #exXls .exI,html body #expdlg #exDoc .exI,html body #expdlg #exPdf .exI{position:absolute!important;left:18px!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important}
+html body #expdlg #exXls .exT,html body #expdlg #exDoc .exT,html body #expdlg #exPdf .exT{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;width:100%!important;margin:0!important}
+</style>
+<style id="mwezi-12">
+/* Miezi na namba za wiki/vipindi: 11pt kwenye PDF */
+@media print{html body #prev#prev#prev table tbody td.mv,html body #prev#prev#prev table tbody td.mh,html body #prev#prev#prev table tbody td.jm,html body #prev#prev#prev table tbody td.n,html body #prev#prev#prev table tbody td.n *{font-size:11pt!important;line-height:1.15!important}}
+html body .rw-box .rw-cap table tbody td.mv,html body .rw-box .rw-cap table tbody td.mh,html body .rw-box .rw-cap table tbody td.jm,html body .rw-box .rw-cap table tbody td.n,html body .rw-box .rw-cap table tbody td.n *{font-size:11pt!important;line-height:1.15!important}
+</style>
+<style id="rwMweziPrint">@media print{html body table tbody#rows#rows tr:not(.ban),html body #prev#prev#prev table tbody tr,html body .rw-box .rw-cap table tbody tr{break-inside:avoid!important;page-break-inside:avoid!important}html body table tbody#rows#rows tr.kn,html body #prev#prev#prev table tbody tr.kn{break-after:avoid!important;page-break-after:avoid!important}html body table tbody#rows#rows td.mv,html body table tbody#rows#rows td.mh,html body #prev#prev#prev table tbody tr td.mv,html body #prev#prev#prev table tbody tr td.mh{vertical-align:middle!important}}</style></body>
 </html>
