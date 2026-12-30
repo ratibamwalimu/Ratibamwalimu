@@ -8347,7 +8347,7 @@ window.rmCloud={ok:!!sb,
  out:function(){return sb.auth.signOut()},
  password:function(pw){return sb.auth.updateUser({password:pw})},
  reply:async function(q,t){return !(await sb.from('replies').insert({quote:q.slice(0,600),body:t.slice(0,600)})).error}};
-var KS=['ratiba-v1','ratiba12-v1'],ready=false,last='',busy=false;
+var KS=['ratiba-v1','ratiba12-v1','azimio-la-kazi-v1','andalio-la-somo-v1','maandalio-v1','rw-cert-v1'],ready=false,last='',busy=false;
 function snap(){var o={};KS.forEach(function(k){var v=L.getItem(k);if(v!==null)o[k]=v});return o}
 function text(o){return JSON.stringify(KS.map(function(k){return o[k]===undefined?null:o[k]}))}
 async function upload(){if(!ready||busy||!me||L.getItem('rw-owner')!==me)return;var d=snap(),t=text(d);if(t===last)return;busy=true;
@@ -8358,7 +8358,7 @@ async function store(){ready=false;var r=await sb.from('user_data').select('data
  var own=L.getItem('rw-owner'),row=r.data,other=own&&own!==me,d=null;
  if(row&&(other||L.getItem('rw-stamp')!==row.updated_at))d=row.data;else if(!row&&other)d={};
  try{if(d){var changed=text(d)!==text(snap());if(changed){put('rw-backup-'+(own||'kifaa'),snap());
-     KS.forEach(function(k){if(typeof d[k]==='string')L.setItem(k,d[k]);else L.removeItem(k)})}
+     KS.forEach(function(k){if(typeof d[k]==='string')L.setItem(k,d[k]);else if(other||k.indexOf('ratiba')===0)L.removeItem(k)})}
    L.setItem('rw-owner',me);if(row)L.setItem('rw-stamp',row.updated_at);else L.removeItem('rw-stamp');
    if(changed){sessionStorage.setItem('rm-resume','1');location.reload();return true}}
   L.setItem('rw-owner',me)}catch(e){alert('Kumbukumbu ya kifaa imejaa. Ratiba haikupakuliwa.');return false}
