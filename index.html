@@ -8485,7 +8485,11 @@ html.rm-noseat #rwSeat,html.rm-noseat .act-card[data-k="seat"]{filter:grayscale(
 (function(){
 var d=document,h=d.documentElement,v=d.getElementById('v-ratiba');if(!v)return;
 [['rm37','🔒 Ratiba ya DRS III–VII imezuiwa na Msimamizi.'],['rm12','🔒 Ratiba ya DRS I na II imezuiwa na Msimamizi.']].forEach(function(x){
- var e=d.createElement('p');e.id=x[0];e.className='rm-lock noprint';e.textContent=x[1];v.insertBefore(e,v.firstChild)});
+ var e=d.createElement('p');e.id=x[0];e.className='rm-lock noprint';e.textContent=x[1];var o=d.createElement('button');o.type='button';o.textContent='Omba ruhusa';
+ o.style.cssText='display:block;margin:12px auto 0;padding:12px 22px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:800';
+ o.onclick=function(){o.disabled=true;o.textContent='Inatuma…';rmCloud.reply('Ombi la ratiba','Naomba ruhusa ya kutengeneza ratiba ya '+(x[0]==='rm12'?'DRS I na II.':'DRS III–VII.')).then(function(ok){
+  o.textContent=ok?'Ombi limetumwa':'Imeshindikana, jaribu tena';o.disabled=ok;if(ok)setTimeout(function(){o.disabled=false;o.textContent='Omba ruhusa'},60000)})};
+ e.appendChild(o);v.insertBefore(e,v.firstChild)});
 function get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
 function p(){return get('rm-perm')[get('rm-auth').u]||{}}
 function apply(){var x=p();
