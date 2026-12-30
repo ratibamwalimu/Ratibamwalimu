@@ -8458,18 +8458,27 @@ window.addEventListener('pageshow',function(e){if(e.persisted)location.reload()}
 <dialog id="rmPop" aria-labelledby="rmpT"><div class="sheet"><svg viewBox="0 0 210 297" aria-hidden="true"><defs><linearGradient id="rmpg1" gradientUnits="userSpaceOnUse" x1="14" y1="130" x2="162" y2="285"><stop stop-color="#6e9fd4"/><stop offset="1" stop-color="#c0248c"/></linearGradient><linearGradient id="rmpg2" gradientUnits="userSpaceOnUse" x1="120" y1="135" x2="225" y2="240"><stop stop-color="#c0248c"/><stop offset="1" stop-color="#6e9fd4"/></linearGradient></defs><path d="M37 153L137 260" stroke="url(#rmpg1)" stroke-width="68" stroke-linecap="round"/><path d="M139 154L250 270" stroke="url(#rmpg2)" stroke-width="51" stroke-linecap="round"/></svg><div class="sh"><div class="shL">RatibaMwalimu</div><h2 class="shT" id="rmpT">Ujumbe mpya</h2><p class="shS">Kutoka kwa Msimamizi</p><p class="shB" id="rmpB"></p><div class="shF" id="rmpF">RatibaMwalimu</div></div></div><textarea id="rmPopR" rows="2" maxlength="1000" placeholder="Andika jibu lako" aria-label="Jibu"></textarea><div class="bt"><button type="button" id="rmPopS">Jibu</button><button type="button" id="rmPopX">Funga</button></div></dialog>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},d=$('rmPop'),cur;
+var $=function(i){return document.getElementById(i)},d=$('rmPop'),cur,mem=[];
 function get(k,def){try{return JSON.parse(localStorage.getItem(k))||def}catch(e){return def}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function check(){if(d.open||document.documentElement.getAttribute('data-rm')!=='ok')return;
- var me=get('rm-auth',{}).u,seen=get('rm-seen',[]);
- cur=get('rm-msgs',[]).filter(function(m){return (m.to==='*'||m.to===me)&&seen.indexOf(m.id)<0})[0];
+ var me=get('rm-auth',{}).u,seen=get('rm-seen',[]).concat(mem);
+ cur=get('rm-msgs',[]).filter(function(m){return (m.to==='*'||m.to===me)&&seen.indexOf(m.id)<0}).sort(function(a,b){return b.id-a.id})[0];
  if(!cur)return;$('rmpT').textContent=cur.title||'Ujumbe mpya';$('rmpB').textContent=cur.body;$('rmpF').textContent=new Date(cur.id).toLocaleDateString('en-GB');$('rmPopR').value='';d.style.zoom=1/(parseFloat(getComputedStyle(document.documentElement).zoom)||1);d.showModal()}
-function done(){var s=get('rm-seen',[]);s.push(cur.id);put('rm-seen',s);d.close();setTimeout(check,400)}
+function done(){var me=get('rm-auth',{}).u,s=get('rm-seen',[]);
+ get('rm-msgs',[]).forEach(function(m){if(m.to==='*'||m.to===me){mem.push(m.id);if(s.indexOf(m.id)<0)s.push(m.id)}});
+ if(cur)mem.push(cur.id);put('rm-seen',s);$('rmPopR').blur();d.close()}
 $('rmPopX').onclick=done;d.addEventListener('cancel',function(e){e.preventDefault();done()});
 $('rmPopS').onclick=function(){var t=$('rmPopR').value.trim();if(!t)return $('rmPopR').focus();
  rmCloud.reply(cur.body,t).then(function(ok){ok?done():alert('Jibu halikutumwa. Jaribu tena.')})};
 setInterval(check,2000);
+var w=document.createElement('dialog'),shown=false;
+w.style.cssText='box-sizing:border-box;width:min(90vw,380px);border:0;border-radius:16px;padding:24px;text-align:center;background:#fff;color:#17213f;font-family:system-ui,sans-serif';
+w.innerHTML='<h2 style="margin:0 0 12px;font-size:21px">Tupo kwenye matengenezo</h2><p style="margin:0 0 18px;line-height:1.5">Tafadhali kuwa na subira. Huduma itarejea hivi karibuni.</p><button type="button" style="width:100%;border:0;border-radius:10px;padding:12px;font:700 15px system-ui;background:#27358c;color:#fff">Sawa, nitasubiri</button>';
+document.body.appendChild(w);w.querySelector('button').onclick=function(){w.close()};
+setInterval(function(){var on=!!get('rm-ad',{}).maint&&document.documentElement.getAttribute('data-rm')==='ok';
+ if(!on){shown=false;if(w.open)w.close();return}
+ if(!shown&&!d.open){shown=true;w.style.zoom=1/(parseFloat(getComputedStyle(document.documentElement).zoom)||1);w.showModal()}},2000);
 })();
 </script>
 <style id="rm-perm-css">
@@ -8485,14 +8494,40 @@ html.rm-noseat #rwSeat,html.rm-noseat .act-card[data-k="seat"]{filter:grayscale(
 (function(){
 var d=document,h=d.documentElement,v=d.getElementById('v-ratiba');if(!v)return;
 [['rm37','🔒 Ratiba ya DRS III–VII imezuiwa na Msimamizi.'],['rm12','🔒 Ratiba ya DRS I na II imezuiwa na Msimamizi.']].forEach(function(x){
- var e=d.createElement('p');e.id=x[0];e.className='rm-lock noprint';e.textContent=x[1];var o=d.createElement('button');o.type='button';o.textContent='Omba ruhusa';
+ var e=d.createElement('p');e.id=x[0];e.className='rm-lock noprint';e.textContent=x[1];var bei=x[0]==='rm12'?'3,000':'5,000';
+ var w=d.createElement('div');w.style.cssText='margin-top:10px;font-weight:600;line-height:1.6';
+ w.innerHTML='Lipia <b>Tsh '+bei+'</b><br>Halotel: <b style="font-size:20px;user-select:all">0617124173</b><br>Jina: <b>Fred Kululinda</b>';
+ var m=d.createElement('textarea');m.rows=4;m.maxLength=480;m.placeholder='Bandika hapa meseji ya muamala';m.setAttribute('aria-label','Meseji ya muamala');
+ m.style.cssText='box-sizing:border-box;display:block;width:100%;margin-top:10px;padding:10px;border:1px solid #DC2626;border-radius:10px;font:inherit;font-weight:400;background:#fff;color:#111';
+ var er=d.createElement('p');er.setAttribute('role','alert');er.style.cssText='margin:8px 0 0';
+ var o=d.createElement('button');o.type='button';o.textContent='Tuma ombi';
  o.style.cssText='display:block;margin:12px auto 0;padding:12px 22px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:800';
- o.onclick=function(){o.disabled=true;o.textContent='Inatuma…';rmCloud.reply('Ombi la ratiba','Naomba ruhusa ya kutengeneza ratiba ya '+(x[0]==='rm12'?'DRS I na II.':'DRS III–VII.')).then(function(ok){
-  o.textContent=ok?'Ombi limetumwa':'Imeshindikana, jaribu tena';o.disabled=ok;if(ok)setTimeout(function(){o.disabled=false;o.textContent='Omba ruhusa'},60000)})};
+ o.onclick=function(){if(sent(x[0]))return paintReq();var t=m.value.trim();
+  if(t.length<20||!/\d/.test(t)){er.textContent='Bandika meseji kamili ya muamala kwanza.';return m.focus()}
+  er.textContent='';o.disabled=true;o.textContent='Inatuma…';var k=rk(x[0]);
+  var fail=function(){o.textContent='Tuma ombi';lk();er.textContent='Imeshindikana kutuma. Jaribu tena.'};
+  rmCloud.reply('Ombi la ratiba','Naomba ruhusa ya ratiba ya '+(x[0]==='rm12'?'DRS I na II':'DRS III–VII')+' (Tsh '+bei+'). Muamala: '+t).then(function(ok){
+   if(!ok)return fail();mem[k]=1;try{localStorage.setItem(k,'1')}catch(e){}m.value='';paintReq()},fail)};
+ var ok=function(){var t=m.value.trim();return t.length>=20&&/\d/.test(t)};
+ var lk=function(){o.disabled=!ok();o.style.opacity=o.disabled?'.5':''};m.oninput=function(){er.textContent='';lk()};lk();
+ var wa=d.createElement('a');wa.href='https://wa.me/255617124173?text='+encodeURIComponent('Habari, naomba msaada kuhusu ratiba ya '+(x[0]==='rm12'?'DRS I na II.':'DRS III–VII.'));
+ wa.target='_blank';wa.rel='noopener';
+ wa.onclick=function(){var u={};try{u=JSON.parse(localStorage.getItem('rm-auth'))||{}}catch(e){}
+  wa.href='https://wa.me/255617124173?text='+encodeURIComponent('Habari, mimi ni '+(u.n||'')+'\nMtumiaji: '+(u.u||'')+'\nNaomba msaada kuhusu ratiba ya '+(x[0]==='rm12'?'DRS I na II.':'DRS III–VII.'))};wa.textContent='WhatsApp 0617124173: Chati nasi';
+ wa.style.cssText='display:block;margin:10px 0 0;padding:12px;border-radius:10px;background:#128C4B;color:#fff;font-weight:800;text-decoration:none';
+ e.appendChild(w);e.appendChild(m);e.appendChild(er);setTimeout(function(){e.appendChild(wa)});
  e.appendChild(o);v.insertBefore(e,v.firstChild)});
 function get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
 function p(){return get('rm-perm')[get('rm-auth').u]||{}}
-function apply(){var x=p();
+var mem={};
+function rk(id){return 'rm-pay-'+get('rm-auth').u+'-'+id+'-'+(get('rm-ad').reset||0)}
+function sent(id){var k=rk(id);try{return !!(mem[k]||localStorage.getItem(k))}catch(e){return !!mem[k]}}
+function paintReq(){var x=p();['rm12','rm37'].forEach(function(id){var o=d.querySelector('#'+id+' button');if(!o)return;
+ if(x[id==='rm12'?'r12':'r37']===true){var k=rk(id);delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
+ var m=o.parentNode.querySelector('textarea'),done=sent(id);m.style.display=m.previousSibling.style.display=done?'none':'block';
+ if(done){o.disabled=true;o.textContent='✓ Ombi limetumwa';o.style.opacity='.65'}
+ else if(o.textContent!=='Inatuma…'){o.textContent='Tuma ombi';var n=m.value.trim();o.disabled=!(n.length>=20&&/\d/.test(n));o.style.opacity=o.disabled?'.5':''}})}
+function apply(){var x=p();paintReq();
  h.classList.toggle('rm-no12',x.r12===false);h.classList.toggle('rm-no37',x.r37===false);h.classList.toggle('rm-noseat',x.ukaaji===false);
  if(x.r12===false&&v.classList.contains('r12on')){var b=d.querySelector('#r12Pan [data-a="exit"]');if(b)b.click()}
  var o=d.getElementById('rwSeatOv');if(x.ukaaji===false&&o&&o.style.display!=='none'){var k=d.getElementById('rwSeatBack');if(k)k.click()}}
