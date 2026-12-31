@@ -8326,7 +8326,7 @@ load();
 <script>
 var SBU='https://bokxupakkuxqjqpsevvi.supabase.co',SBK='sb_publishable_hdgTqi2L1u8COys8nKoONQ_jy5IWiPU',DOM='@ratibamwalimu.github.io';
 (function(){
-var sb=window.supabase&&supabase.createClient(SBU,SBK),me=null,L=localStorage;
+var sb=window.supabase&&supabase.createClient(SBU,SBK),me=null,pinged=0,L=localStorage;
 function put(k,v){try{L.setItem(k,JSON.stringify(v))}catch(e){}}
 async function sync(){if(!me)return;
  var p=(await sb.from('profiles').select('*').eq('id',me).maybeSingle()).data;if(!p)return;
@@ -8335,7 +8335,7 @@ async function sync(){if(!me)return;
  var m=await sb.from('messages').select('*').order('id');
  if(m.data)put('rm-msgs',m.data.map(function(x){return {id:Date.parse(x.created_at),to:x.to_id?p.username:'*',title:x.title,body:x.body}}));
  var a=(await sb.from('settings').select('value').eq('key','ad').maybeSingle()).data;if(a)put('rm-ad',a.value);
- sb.rpc('ping').then(function(){})}
+ if(Date.now()-pinged>60000){pinged=Date.now();sb.rpc('ping').then(function(){})}}
 window.rmCloud={ok:!!sb,
  signUp:function(u,pw,d){return sb.auth.signUp({email:u+DOM,password:pw,options:{data:d}})},
  signIn:async function(u,pw){var r=await sb.auth.signInWithPassword({email:u+DOM,password:pw});if(r.error)return r;
@@ -8365,10 +8365,10 @@ async function store(){ready=false;var r=await sb.from('user_data').select('data
  last=row?text(row.data):'';ready=true;upload();return false}
 setInterval(upload,5000);document.addEventListener('visibilitychange',upload);
 var ch;function live(){if(ch)sb.removeChannel(ch);ch=sb.channel('mwalimu');
- ['profiles','messages','settings'].forEach(function(t){ch.on('postgres_changes',{event:'*',schema:'public',table:t},function(x){
-  if(t==='profiles'&&x.new.id!==me)return;sync().then(function(){window.dispatchEvent(new Event('storage'))})})});
+ ['messages','settings'].forEach(function(t){ch.on('postgres_changes',{event:'*',schema:'public',table:t},function(x){
+  sync().then(function(){window.dispatchEvent(new Event('storage'))})})});
  ch.subscribe()}
-setInterval(sync,15000);
+setInterval(function(){if(!document.hidden)sync()},60000);
 })();
 </script>
 <script>
