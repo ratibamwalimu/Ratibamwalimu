@@ -2299,7 +2299,7 @@ window.rwSeatPrint=function(doc,slips){
 </main>
 
 <main class="view" id="v-mipangilio">
-<section class="card" id="rmAcc"><h2 id="rmAccT">Akaunti yangu</h2><div id="rmHead"><b id="rmAv" aria-hidden="true"></b><p id="rmWho"></p></div><details id="rmMng"><summary id="rmMngT">Badili nenosiri</summary><label><span id="rmOldL">Nenosiri la sasa</span><input id="rmOld" type="password" autocomplete="current-password"></label><label><span id="rmNewL">Nenosiri jipya (herufi 8 au zaidi)</span><input id="rmNew" type="password" autocomplete="new-password"></label><label><span id="rmNew2L">Thibitisha nenosiri jipya</span><input id="rmNew2" type="password" autocomplete="new-password"></label><p id="rmMsg" role="status"></p><button type="button" id="rmSave">Hifadhi nenosiri</button></details><button type="button" id="rmOut">Toka (Log out)</button></section>
+<section class="card" id="rmAcc"><h2 id="rmAccT">Akaunti yangu</h2><div id="rmHead"><b id="rmAv" aria-hidden="true"></b><p id="rmWho"></p></div><details id="rmMng"><summary id="rmMngT">Badili nenosiri</summary><label><span id="rmOldL">Nenosiri la sasa</span><input id="rmOld" type="password" autocomplete="current-password"></label><label><span id="rmNewL">Nenosiri jipya (herufi 8 au zaidi)</span><input id="rmNew" type="password" autocomplete="new-password"></label><label><span id="rmNew2L">Thibitisha nenosiri jipya</span><input id="rmNew2" type="password" autocomplete="new-password"></label><p id="rmMsg" role="status"></p><button type="button" id="rmSave">Hifadhi nenosiri</button></details><details id="rmDel"><summary id="rmDelT" style="color:#DC2626">Futa akaunti</summary><p id="rmDelW"></p><label><span id="rmDelL">Nenosiri lako</span><input id="rmDelP" type="password" autocomplete="current-password"></label><p id="rmDelM" role="alert"></p><button type="button" id="rmDelB" style="width:100%;padding:12px;font-size:16px;border-radius:10px;border:2px solid #DC2626;background:transparent;color:#DC2626;font-weight:700">Futa akaunti kabisa</button></details><button type="button" id="rmOut">Toka (Log out)</button></section>
 <style>#rmHead{display:flex;align-items:center;gap:14px}#rmAv{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff;background:linear-gradient(135deg,#1F6FFF,#FF4A0A)}#rmWho{white-space:pre-line;margin:0;overflow-wrap:anywhere;line-height:1.5}#rmEs{width:100%;padding:12px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}main#v-mipangilio #rmAcc{grid-column:1/-1}#rmAcc summary{padding:10px 0;font-weight:700;cursor:pointer}#rmAcc label{display:grid;gap:4px;margin:0 0 10px}#rmAcc input,#rmSave,#rmOut{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}#rmAcc #rmOut{display:block;margin:12px 0 0;background:#B91C1C;border-color:#B91C1C;color:#fff;font-weight:700}html body main#v-mipangilio.view section.card#rmAcc{padding:12px 14px!important;min-height:0!important;height:auto!important;align-self:start!important;contain-intrinsic-size:auto 120px!important}html body main#v-mipangilio.view section.card#rmAcc>h2{font-size:16px!important;margin:0 0 8px!important;padding:0!important;min-height:0!important}html body main#v-mipangilio.view section.card#rmAcc #rmAv{width:38px;height:38px;font-size:15px}html body main#v-mipangilio.view section.card#rmAcc #rmWho{font-size:13px!important;line-height:1.35}html body main#v-mipangilio.view section.card#rmAcc summary{font-size:14px!important;padding:6px 0!important;min-height:0!important}html body main#v-mipangilio.view section.card#rmAcc input,html body main#v-mipangilio.view section.card#rmAcc #rmSave,html body main#v-mipangilio.view section.card#rmAcc #rmOut{padding:8px!important;font-size:14px!important;min-height:0!important}html body main#v-mipangilio.view section.card#rmAcc #rmOut{width:auto!important;padding:6px 18px!important;margin:6px 0 0!important}</style>
  <section class="card rw-c4"><h2>Mandhari</h2>
   <div class="rw-thw"><button type="button" class="rw-thc" id="thTog" aria-label="Badili mandhari"><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><span id="thLbl">Mwanga</span></div></section>
@@ -8346,6 +8346,18 @@ window.rmCloud={ok:!!sb,
   var u=(await sb.auth.getSession()).data.session;if(!u)return;me=u.user.id;await store();await sync();live();done()},
  out:function(){return sb.auth.signOut()},
  password:function(pw){return sb.auth.updateUser({password:pw})},
+ remove:async function(pw){
+  var s=(await sb.auth.getSession()).data.session;if(!s)return 'session';
+  var id=s.user.id,u={};try{u=JSON.parse(L.getItem('rm-auth'))||{}}catch(e){}
+  if((await sb.auth.signInWithPassword({email:s.user.email,password:pw})).error)return 'password';
+  var was=ready;ready=false;while(busy)await new Promise(function(r){setTimeout(r,200)});
+  if((await sb.rpc('delete_my_account')).error){ready=was;return 'server'}
+  me=null;if(ch)sb.removeChannel(ch);
+  try{await sb.auth.signOut({scope:'local'})}catch(e){}
+  Storage.prototype.setItem=function(){};
+  KS.concat('rw-owner','rw-stamp','rm-auth','rm-perm','rm-msgs','rm-seen','rm-online','rw-backup-'+id,'rw-backup-kifaa').forEach(function(k){L.removeItem(k)});
+  Object.keys(L).forEach(function(k){if(k.indexOf('rm-pay-'+u.u+'-')===0)L.removeItem(k)});
+  return ''},
  reply:async function(q,t){return !(await sb.from('replies').insert({quote:q.slice(0,600),body:t.slice(0,600)})).error}};
 var KS=['ratiba-v1','ratiba12-v1','azimio-la-kazi-v1','andalio-la-somo-v1','maandalio-v1','rw-cert-v1'],ready=false,last='',busy=false;
 function snap(){var o={};KS.forEach(function(k){var v=L.getItem(k);if(v!==null)o[k]=v});return o}
@@ -8390,9 +8402,22 @@ function paint(){var t=T[lang],r=mode==='reg';
  $('rmSw').textContent=t[r?7:6];$('rmSw').hidden=false;armedReg=0;
  $('rmFg').textContent=t[8];$('rmFg').hidden=r;$('rmLang').setAttribute('aria-checked',lang==='en');$('rmLang').setAttribute('aria-label',t[14]);$('rmErr').textContent='';$('rmErr').style.color='';
  var en=lang==='en';
- [['rmOut',t[13]],['rmAccT',en?'My account':'Akaunti yangu'],['rmMngT',en?'Change password':'Badili nenosiri'],['rmOldL',en?'Current password':'Nenosiri la sasa'],['rmNewL',en?'New password (8+ characters)':'Nenosiri jipya (herufi 8 au zaidi)'],['rmNew2L',en?'Confirm new password':'Thibitisha nenosiri jipya'],['rmSave',en?'Save password':'Hifadhi nenosiri']].forEach(function(x){$(x[0]).textContent=x[1]});$('rmMsg').textContent='';who()}
+ [['rmOut',t[13]],['rmAccT',en?'My account':'Akaunti yangu'],['rmMngT',en?'Change password':'Badili nenosiri'],['rmOldL',en?'Current password':'Nenosiri la sasa'],['rmNewL',en?'New password (8+ characters)':'Nenosiri jipya (herufi 8 au zaidi)'],['rmNew2L',en?'Confirm new password':'Thibitisha nenosiri jipya'],['rmSave',en?'Save password':'Hifadhi nenosiri']].forEach(function(x){$(x[0]).textContent=x[1]});$('rmMsg').textContent='';
+ $('rmDelT').textContent=en?'Delete account':'Futa akaunti';$('rmDelL').textContent=en?'Your password':'Nenosiri lako';
+ $('rmDelW').textContent=en?'Your account, timetables and all your data will be permanently deleted. This cannot be undone.':'Akaunti, ratiba na data zako zote zitafutwa kabisa. Huwezi kuzirudisha.';delLabel();who()}
 
 $('rmOut').onclick=function(){(window.rmCloud&&rmCloud.ok?rmCloud.out():Promise.resolve()).finally(function(){location.reload()})};
+var delArmed=0;
+function delLabel(){$('rmDelB').textContent=lang==='en'?(delArmed?'Tap again to delete forever':'Delete account permanently'):(delArmed?'Gusa tena kufuta kabisa':'Futa akaunti kabisa')}
+$('rmDelP').oninput=function(){delArmed=0;delLabel();$('rmDelM').textContent=''};
+$('rmDelB').onclick=async function(){var en=lang==='en',pw=$('rmDelP').value,b=this,say=function(x){$('rmDelM').textContent=x};
+ if(!pw)return say(en?'Enter your password.':'Andika nenosiri lako.');
+ if(!delArmed){delArmed=1;delLabel();return say('')}
+ delArmed=0;b.disabled=true;say(en?'Deleting…':'Inafuta…');
+ var r;try{r=await rmCloud.remove(pw)}catch(e){r='server'}
+ if(!r){alert(en?'Your account has been deleted.':'Akaunti yako imefutwa.');return location.reload()}
+ b.disabled=false;delLabel();
+ say(r==='password'?(en?'Wrong password.':'Nenosiri si sahihi.'):r==='session'?(en?'Sign out, sign in again, then retry.':'Toka, ingia tena, kisha jaribu.'):(en?'Could not delete. Check your internet and try again.':'Imeshindikana kufuta. Angalia intaneti kisha jaribu tena.'))};
 $('rmSave').onclick=async function(){var a=acc(),o=$('rmOld').value,n=$('rmNew').value,say=function(x){$('rmMsg').textContent=x};
  if(n.length<8)return say('Nenosiri jipya liwe na herufi 8 au zaidi.');
  if(n!==$('rmNew2').value)return say('Manenosiri hayafanani.');
@@ -8408,19 +8433,30 @@ function enter(){d.documentElement.setAttribute('data-rm','ok');dlg.dataset.ok='
  who()}
 function who(){var a=acc();if(!a)return;$('rmWho').textContent=a.n+(a.u?'\n@'+a.u:'');
  $('rmAv').textContent=a.n.split(/\s+/).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase();}
-dlg.querySelector('form').onsubmit=async function(ev){ev.preventDefault();var t=T[lang],E=$('rmErr'),
+async function go(){var t=T[lang],E=$('rmErr'),
  m=phone($('rmE').value),p=$('rmP').value,u=$('rmU').value.trim().toLowerCase();E.style.color='';
  if(!window.rmCloud||!rmCloud.ok){E.textContent='Hakuna mtandao. Unganisha intaneti kisha fungua upya.';return}
  if(!/^[a-z0-9._-]{3,30}$/.test(u)){E.textContent='Jina la mtumiaji: herufi 3–30 (a-z, 0-9, . _ -).';return}
  if(mode==='reg'){
   if($('rmN').value.trim().split(/\s+/).length<2||!/^\+\d{9,15}$/.test(m)||p.length<8){E.textContent=t[9];return}
   if(p!==$('rmC').value){E.textContent=t[10];return}
-  E.textContent='…';var r=await rmCloud.signUp(u,p,{name:$('rmN').value.trim(),username:u,phone:m});
+  E.textContent='';fill();var r=await rmCloud.signUp(u,p,{name:$('rmN').value.trim(),username:u,phone:m});
   if(r.error){E.textContent='Imeshindikana: '+r.error.message;return}
-  await rmCloud.out();mode='in';paint();$('rmU').value=u;$('rmP').value=$('rmC').value='';
+  await rmCloud.out();await full();mode='in';paint();$('rmU').value=u;$('rmP').value=$('rmC').value='';
   E.style.color='#7CE38B';E.textContent=lang==='sw'?'Akaunti imefunguliwa. Ingiza nenosiri.':'Account created. Enter your password.'}
- else{E.textContent='…';var q=await rmCloud.signIn(u,p);
-  if(q.error)E.textContent=/credentials/i.test(q.error.message)?t[11]:q.error.message;else{E.textContent='';enter()}}};
+ else{E.textContent='';fill();var q=await rmCloud.signIn(u,p);
+  if(q.error)E.textContent=/credentials/i.test(q.error.message)?t[11]:q.error.message;else{await full();enter()}}}
+var busy=false,tm=0,pc=0;
+function bar(n){var g=$('rmGo');pc=n;g.textContent=Math.floor(n)+'%';
+ g.style.setProperty('background','linear-gradient(90deg,#FF9D00 '+n+'%,#FFE6BD '+n+'%)','important');
+ g.style.setProperty('color','#17213F','important');g.style.setProperty('opacity','1','important');g.style.setProperty('border-radius','999px','important')}
+function fill(){clearInterval(tm);bar(0);tm=setInterval(function(){bar(pc+(95-pc)*.07)},120)}
+async function full(){clearInterval(tm);bar(100);await new Promise(function(r){setTimeout(r,350)})}
+function rest(){clearInterval(tm);var g=$('rmGo');['background','color','opacity','border-radius'].forEach(function(k){g.style.removeProperty(k)});g.textContent=T[lang][mode==='reg'?1:0]}
+dlg.querySelector('form').onsubmit=async function(ev){ev.preventDefault();if(busy)return;busy=true;
+ var g=$('rmGo'),w=$('rmSw');g.disabled=w.disabled=true;
+ try{await go()}catch(e){$('rmErr').textContent=lang==='sw'?'Imeshindikana. Angalia intaneti kisha jaribu tena.':'Failed. Check your internet and try again.'}
+ finally{rest();busy=false;g.disabled=w.disabled=false}};
 $('rmSw').onclick=function(){mode=mode==='reg'?'in':'reg';paint()};
 function apply(l){lang=l;
  try{localStorage.setItem('rwLang',l);localStorage.setItem('spg_lang',l)}catch(e){}
@@ -8455,6 +8491,7 @@ window.addEventListener('pageshow',function(e){if(e.persisted)location.reload()}
 .sheet .shF{font-size:3.6cqw}
 #rmPop textarea{box-sizing:border-box;width:100%;border:0;border-radius:10px;padding:10px;font:inherit;background:#fff;color:#17213f;resize:none;margin-top:10px;display:block}
 #rmPop .bt{display:flex;gap:8px;margin-top:8px}#rmPop button{flex:1;border:0;border-radius:10px;padding:12px;font:700 15px system-ui;background:#fff;color:#27358c}#rmPop #rmPopX{background:#4a5484;color:#fff}</style>
+<style>#rmPop{top:16px;bottom:56px;max-height:calc(100% - 72px);width:max(260px,min(94vw,calc((100vh - 260px)*.707),520px))}</style>
 <dialog id="rmPop" aria-labelledby="rmpT"><div class="sheet"><svg viewBox="0 0 210 297" aria-hidden="true"><defs><linearGradient id="rmpg1" gradientUnits="userSpaceOnUse" x1="14" y1="130" x2="162" y2="285"><stop stop-color="#6e9fd4"/><stop offset="1" stop-color="#c0248c"/></linearGradient><linearGradient id="rmpg2" gradientUnits="userSpaceOnUse" x1="120" y1="135" x2="225" y2="240"><stop stop-color="#c0248c"/><stop offset="1" stop-color="#6e9fd4"/></linearGradient></defs><path d="M37 153L137 260" stroke="url(#rmpg1)" stroke-width="68" stroke-linecap="round"/><path d="M139 154L250 270" stroke="url(#rmpg2)" stroke-width="51" stroke-linecap="round"/></svg><div class="sh"><div class="shL">RatibaMwalimu</div><h2 class="shT" id="rmpT">Ujumbe mpya</h2><p class="shS">Kutoka kwa Msimamizi</p><p class="shB" id="rmpB"></p><div class="shF" id="rmpF">RatibaMwalimu</div></div></div><textarea id="rmPopR" rows="2" maxlength="1000" placeholder="Andika jibu lako" aria-label="Jibu"></textarea><div class="bt"><button type="button" id="rmPopS">Jibu</button><button type="button" id="rmPopX">Funga</button></div></dialog>
 <script>
 (function(){
